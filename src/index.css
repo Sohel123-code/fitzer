@@ -1,1 +1,143 @@
-@import "tailwindcss";
+@import 'tailwindcss';
+
+@font-face {
+  font-family: Inter;
+  src: url('@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: Outfit;
+  src: url('@fontsource-variable/outfit/files/outfit-latin-wght-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: Anton;
+  src: url('@fontsource/anton/files/anton-latin-400-normal.woff2') format('woff2');
+  font-display: swap;
+}
+
+:root {
+  --pitch: #0f0a0a;
+  --frost: #f4fff8;
+  --red: #d00000;
+  --gold: #ffba08;
+  --blue: #247ba0;
+  --canvas: var(--pitch);
+  --ink: var(--frost);
+  --surface: color-mix(in srgb, var(--canvas) 95%, var(--ink));
+  --line: color-mix(in srgb, var(--ink) 14%, transparent);
+  --muted: color-mix(in srgb, var(--ink) 72%, var(--canvas));
+  --highlight: var(--gold);
+  --topbar-h: 72px;
+  --size-display: clamp(3rem, min(5.5vw, 10svh), 5rem);
+  --size-title: 2.5rem;
+  --size-section: 2rem;
+  --size-card: 1.25rem;
+  --size-subhead: 1rem;
+  --size-body: 0.9375rem;
+  --size-control: 0.875rem;
+  --size-small: 0.8125rem;
+  --size-label: 0.75rem;
+  --size-metric: 1.625rem;
+  --font-heading: Outfit, sans-serif;
+  --font-body: Inter, sans-serif;
+  --layout-width: min(89%, 1440px);
+  color-scheme: dark;
+  scroll-padding-top: calc(var(--topbar-h) + 16px);
+}
+:root[data-theme='light'] {
+  --canvas: var(--frost);
+  --ink: var(--pitch);
+  --highlight: var(--red);
+  color-scheme: light;
+}
+@media (max-width: 760px) {
+  :root {
+    --topbar-h: 62px;
+    --layout-width: 90%;
+    --size-title: 1.875rem;
+    --size-section: 1.625rem;
+    --size-display: clamp(2.5rem, min(12vw, 6.6svh), 3.75rem);
+    --size-body: 0.875rem;
+  }
+}
+@media (min-width: 761px) and (max-width: 920px) and (orientation: portrait) {
+  :root {
+    --size-display: 3.75rem;
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  :root {
+    --size-display: min(10svh, 3rem);
+  }
+}
+body {
+  margin: 0;
+  background: var(--canvas);
+  color: var(--ink);
+  font: 400 var(--size-body)/1.6 var(--font-body);
+}
+:focus-visible {
+  outline: 3px solid var(--highlight);
+  outline-offset: 4px;
+}
+::selection {
+  background: var(--gold);
+  color: var(--pitch);
+}
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+button {
+  cursor: pointer;
+}
+.session-status {
+  display: grid;
+  place-items: center;
+  height: 100svh;
+  color: var(--muted);
+}
+
+:where(h1, h2, h3, h4) {
+  font-family: var(--font-heading);
+  line-height: 1.2;
+  font-weight: 700;
+}
+:where(h1) {
+  font-size: var(--size-title);
+}
+:where(h2) {
+  font-size: var(--size-section);
+}
+:where(h3) {
+  font-size: var(--size-card);
+}
+:where(h4) {
+  font-size: var(--size-subhead);
+}
+:where(button, input, select, textarea) {
+  font-size: var(--size-control);
+}
+.site-action,
+.start-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--red);
+  color: var(--frost);
+  font: 650 var(--size-control)/1.25 var(--font-heading);
+  padding: 12px 20px;
+  gap: 10px;
+  border-radius: 8px;
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
+}
+.site-action:hover,
+.start-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 26px #d0000040;
+}

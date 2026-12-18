@@ -1,430 +1,299 @@
-import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { LogIn, UserPlus, Dumbbell, ShieldCheck, Mail, Lock, User, Sparkles, Loader2 } from 'lucide-react';
-import { CinematicLayout, Kicker } from './CinematicLayout';
-import { useAuth } from './AuthContext';
+import { useState } from 'react'
+import {
+  ArrowRight,
+  AtSign,
+  Cloud,
+  Eye,
+  EyeOff,
+  Loader2,
+  LockKeyhole,
+  Mail,
+  ShieldCheck,
+  Target,
+  User,
+} from 'lucide-react'
+import Header from './Header'
+import { isValidEmail } from './lib/email'
+import { useAuth } from './useAuth'
+import './login.css'
+
+function AccountField({ label, icon, children, ...input }) {
+  const Icon = icon
+  return (
+    <div className="login-field">
+      <label htmlFor={input.id}>{label}</label>
+      <div className="login-input">
+        <Icon size={18} aria-hidden="true" />
+        <input name={input.id} {...input} />
+        {children}
+      </div>
+    </div>
+  )
+}
+
+function LoginArtwork() {
+  return (
+    <figure className="login-art">
+      <div className="login-art-photo" aria-hidden="true">
+        <div className="login-weights" />
+      </div>
+      <blockquote>
+        “No great thing is <span>created suddenly.”</span>
+      </blockquote>
+      <figcaption>Epictetus</figcaption>
+    </figure>
+  )
+}
 
 export default function Login() {
-  const { signIn, signUp, signInWithGoogle, user } = useAuth();
-  const [mode, setMode] = useState('signin'); // 'signin' | 'signup'
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [name, setName] = useState('');
-  const [username, setUsername] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
-  const [success, setSuccess] = useState('');
-
-  // If already logged in, show user status or allow redirect
-  React.useEffect(() => {
-    if (user) {
-      // already authenticated
-    }
-  }, [user]);
+  const { signIn, signUp, signInWithGoogle } = useAuth()
+  const [mode, setMode] = useState('signin')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [name, setName] = useState('')
+  const [username, setUsername] = useState('')
+  const [pending, setPending] = useState(null)
+  const [showPassword, setShowPassword] = useState(false)
+  const [error, setError] = useState('')
+  const [success, setSuccess] = useState('')
+  const signingUp = mode === 'signup'
+  const loading = pending !== null
 
   const handleSubmit = async (e) => {
-    e.preventDefault();
-    setError('');
-    setSuccess('');
-    setLoading(true);
+    e.preventDefault()
+    setError('')
+    setSuccess('')
+    setPending('email')
 
     try {
-      if (mode === 'signin') {
+      const address = email.trim().toLowerCase()
+      if (!isValidEmail(address)) {
+        setError('Enter a valid email address, such as you@example.com.')
+        return
+      }
+      if (!signingUp) {
         if (!email.trim() || !password.trim()) {
-          throw new Error('Please enter both email and password.');
+          throw new Error('Please enter both email and password.')
         }
-        await signIn(email.trim(), password);
-        window.location.hash = '#/exercise';
+        await signIn(address, password)
       } else {
         if (!email.trim() || !password.trim() || !name.trim()) {
-          throw new Error('Please fill in your name, email, and password.');
+          throw new Error('Please fill in your name, email, and password.')
         }
         if (password.length < 6) {
-          throw new Error('Password must be at least 6 characters.');
+          throw new Error('Password must be at least 6 characters.')
         }
-        await signUp(email.trim(), password, name.trim(), username.trim());
-        setSuccess('Account created! Setting up your athletic profile...');
-        setTimeout(() => {
-          window.location.hash = '#/onboarding';
-        }, 800);
+        const result = await signUp(address, password, name.trim(), username.trim())
+        setSuccess(
+          result.session
+            ? 'Account created! Setting up your athletic profile...'
+            : 'Check your email to confirm your account before signing in.',
+        )
       }
     } catch (err) {
-      console.error('Auth error:', err);
-      let msg = err.message || 'Authentication failed. Please check your credentials.';
-      if (msg.includes('Invalid login credentials')) {
-        msg = 'Invalid email or password. Please try again or create an account.';
+      let msg = err.message || 'Authentication failed. Please check your credentials.'
+      if (err.code === 'email_not_confirmed') {
+        msg = 'Confirm your email using the link in your inbox, then sign in.'
+      } else if (msg.includes('Invalid login credentials')) {
+        msg = 'Invalid email or password. Please try again or create an account.'
       } else if (msg.includes('User already registered')) {
-        msg = 'An account with this email already exists. Please sign in.';
+        msg = 'An account with this email already exists. Please sign in.'
       }
-      setError(msg);
+      setError(msg)
     } finally {
-      setLoading(false);
+      setPending(null)
     }
-  };
-
-
+  }
 
   const handleGoogleLogin = async () => {
-    setError('');
-    setSuccess('');
-    setLoading(true);
+    setError('')
+    setSuccess('')
+    setPending('google')
     try {
-      await signInWithGoogle();
+      await signInWithGoogle()
     } catch (err) {
-      console.error('Google Auth error:', err);
-      setError('Unable to sign in with Google. Please try again.');
-      setLoading(false);
+      setError(
+        err.message?.startsWith('Google sign-in')
+          ? err.message
+          : 'Unable to sign in with Google. Please try again.',
+      )
+      setPending(null)
     }
-  };
+  }
+
+  function switchMode() {
+    setMode(signingUp ? 'signin' : 'signup')
+    setError('')
+    setSuccess('')
+    setShowPassword(false)
+    setPassword('')
+  }
+
+  const PasswordIcon = showPassword ? EyeOff : Eye
+  const submitLabel = signingUp ? 'Create account' : 'Sign in'
+  const pendingLabel = signingUp ? 'Creating account…' : 'Signing in…'
 
   return (
-    <CinematicLayout>
-      <div className="cn-content" style={{ maxWidth: 1100, width: '100%', margin: '2rem auto 0 auto' }}>
-        {/* ── Two Column Layout: Separated Auth Card and Pure Animated Typewriter Text ── */}
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))',
-            gap: '3.5rem',
-            alignItems: 'center',
-          }}
-        >
-          {/* ── STANDALONE AUTHENTICATION CARD ── */}
-          <div
-            className="cn-glow-card"
-            style={{
-              padding: '2.5rem 2.25rem',
-              border: '1px solid rgba(255,107,53,0.28)',
-              boxShadow: '0 24px 60px rgba(0,0,0,0.7), 0 0 40px rgba(255,107,53,0.12)',
-              borderRadius: 20,
-            }}
-          >
-            {/* Mode Switcher Tabs */}
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: '1fr 1fr',
-                gap: '0.4rem',
-                marginBottom: '1.75rem',
-                background: 'rgba(255,255,255,0.03)',
-                padding: '0.35rem',
-                borderRadius: 12,
-                border: '1px solid rgba(255,255,255,0.06)',
-              }}
-            >
-              <button
-                type="button"
-                onClick={() => { setMode('signin'); setError(''); setSuccess(''); }}
-                style={{
-                  padding: '0.65rem',
-                  borderRadius: 9,
-                  fontFamily: 'inherit',
-                  fontWeight: 700,
-                  fontSize: '0.85rem',
-                  cursor: 'pointer',
-                  border: 'none',
-                  background: mode === 'signin' ? 'var(--grad-btn)' : 'transparent',
-                  color: mode === 'signin' ? '#fff' : 'var(--text3)',
-                  boxShadow: mode === 'signin' ? '0 4px 14px rgba(255,107,53,0.3)' : 'none',
-                  transition: 'all 0.2s',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: '0.4rem',
-                }}
-              >
-                <LogIn size={15} /> Sign In
-              </button>
-              <button
-                type="button"
-                onClick={() => { setMode('signup'); setError(''); setSuccess(''); }}
-                style={{
-                  padding: '0.65rem',
-                  borderRadius: 9,
-                  fontFamily: 'inherit',
-                  fontWeight: 700,
-                  fontSize: '0.85rem',
-                  cursor: 'pointer',
-                  border: 'none',
-                  background: mode === 'signup' ? 'var(--grad-btn)' : 'transparent',
-                  color: mode === 'signup' ? '#fff' : 'var(--text3)',
-                  boxShadow: mode === 'signup' ? '0 4px 14px rgba(255,107,53,0.3)' : 'none',
-                  transition: 'all 0.2s',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: '0.4rem',
-                }}
-              >
-                <UserPlus size={15} /> Sign Up
-              </button>
-            </div>
+    <>
+      <Header />
+      <main className="login-page">
+        <div className="login-layout">
+          <div className="login-panel">
+            <form className="login-form" aria-labelledby="login-title" onSubmit={handleSubmit}>
+              <div className="login-heading">
+                <h1 id="login-title">{signingUp ? 'Create your account' : 'Welcome back'}</h1>
+                <p>
+                  {signingUp ? 'Already have an account?' : 'New to Fitzer?'}{' '}
+                  <button type="button" disabled={loading} onClick={switchMode}>
+                    {signingUp ? 'Sign in' : 'Create an account'}
+                  </button>
+                </p>
+              </div>
 
-            <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.15rem' }}>
-              {mode === 'signup' && (
-                <>
-                  <div>
-                    <label className="cn-label">Full Name</label>
-                    <div style={{ position: 'relative' }}>
-                      <input
-                        type="text"
-                        className="cn-input"
-                        value={name}
-                        onChange={(e) => setName(e.target.value)}
-                        placeholder="e.g. Alex Johnson"
-                        style={{ paddingLeft: '2.5rem' }}
-                        required
-                      />
-                      <User size={16} style={{ position: 'absolute', left: '0.9rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text3)' }} />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="cn-label">Username</label>
-                    <div style={{ position: 'relative' }}>
-                      <input
-                        type="text"
-                        className="cn-input"
-                        value={username}
-                        onChange={(e) => setUsername(e.target.value)}
-                        placeholder="e.g. alexj"
-                        style={{ paddingLeft: '2.5rem' }}
-                      />
-                      <span style={{ position: 'absolute', left: '0.9rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text3)', fontWeight: 700, fontSize: '0.9rem' }}>@</span>
-                    </div>
-                  </div>
-                </>
+              {signingUp && (
+                <div className="login-names">
+                  <AccountField
+                    id="name"
+                    label="Full name"
+                    icon={User}
+                    type="text"
+                    autoComplete="name"
+                    placeholder="Alex Johnson"
+                    value={name}
+                    onChange={(event) => setName(event.target.value)}
+                    required
+                  />
+                  <AccountField
+                    id="username"
+                    label={
+                      <>
+                        Username <span>(optional)</span>
+                      </>
+                    }
+                    icon={AtSign}
+                    type="text"
+                    autoComplete="username"
+                    autoCapitalize="none"
+                    placeholder="alexj"
+                    value={username}
+                    onChange={(event) => setUsername(event.target.value)}
+                  />
+                </div>
               )}
-
-              <div>
-                <label className="cn-label">Email Address</label>
-                <div style={{ position: 'relative' }}>
-                  <input
-                    type="email"
-                    className="cn-input"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="athlete@example.com"
-                    style={{ paddingLeft: '2.5rem' }}
-                    required
-                  />
-                  <Mail size={16} style={{ position: 'absolute', left: '0.9rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text3)' }} />
-                </div>
-              </div>
-
-              <div>
-                <label className="cn-label">Password</label>
-                <div style={{ position: 'relative' }}>
-                  <input
-                    type="password"
-                    className="cn-input"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="••••••••"
-                    style={{ paddingLeft: '2.5rem' }}
-                    required
-                  />
-                  <Lock size={16} style={{ position: 'absolute', left: '0.9rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text3)' }} />
-                </div>
-              </div>
+              <AccountField
+                id="email"
+                label="Email address"
+                icon={Mail}
+                type="email"
+                maxLength={254}
+                autoComplete={signingUp ? 'email' : 'username'}
+                autoCapitalize="none"
+                placeholder="you@example.com"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                required
+              />
+              <AccountField
+                id="password"
+                label="Password"
+                icon={LockKeyhole}
+                type={showPassword ? 'text' : 'password'}
+                autoComplete={signingUp ? 'new-password' : 'current-password'}
+                placeholder={signingUp ? '6+ characters' : 'Enter password'}
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                required
+              >
+                <button
+                  type="button"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  onClick={() => setShowPassword(!showPassword)}
+                >
+                  <PasswordIcon size={18} aria-hidden="true" />
+                </button>
+              </AccountField>
 
               {error && (
-                <div style={{ padding: '0.75rem 1rem', borderRadius: 10, background: 'rgba(239,68,68,0.12)', border: '1px solid rgba(239,68,68,0.3)', color: '#fca5a5', fontSize: '0.82rem', lineHeight: 1.5 }}>
+                <p className="login-message" role="alert">
                   {error}
-                </div>
+                </p>
               )}
-
               {success && (
-                <div style={{ padding: '0.75rem 1rem', borderRadius: 10, background: 'rgba(34,197,94,0.12)', border: '1px solid rgba(34,197,94,0.3)', color: '#86efac', fontSize: '0.82rem', lineHeight: 1.5 }}>
+                <p className="login-message" role="status">
                   {success}
-                </div>
+                </p>
               )}
 
-              <button
-                type="submit"
-                className="cn-btn"
-                disabled={loading}
-                style={{ marginTop: '0.35rem', width: '100%', justifyContent: 'center', padding: '0.85rem' }}
-              >
-                {loading ? (
+              <button type="submit" className="login-action login-submit" disabled={loading}>
+                {pending === 'email' ? (
                   <>
-                    <Loader2 size={17} className="animate-spin" />
-                    {mode === 'signin' ? 'Signing in...' : 'Creating account...'}
+                    <Loader2 size={18} className="animate-spin" />
+                    {pendingLabel}
                   </>
                 ) : (
                   <>
-                    {mode === 'signin' ? <LogIn size={17} /> : <UserPlus size={17} />}
-                    {mode === 'signin' ? 'Sign In' : 'Create Account'}
+                    {submitLabel}
+                    <ArrowRight size={18} />
                   </>
                 )}
               </button>
-
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', margin: '0.25rem 0' }}>
-                <div style={{ flex: 1, height: 1, background: 'rgba(255,255,255,0.08)' }} />
-                <span style={{ fontSize: '0.72rem', color: 'var(--text3)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>or</span>
-                <div style={{ flex: 1, height: 1, background: 'rgba(255,255,255,0.08)' }} />
-              </div>
-
+              <div className="login-divider">or</div>
               <button
                 type="button"
+                className="login-action login-google"
                 onClick={handleGoogleLogin}
                 disabled={loading}
-                className="cn-btn-ghost"
-                style={{
-                  width: '100%',
-                  justifyContent: 'center',
-                  padding: '0.85rem',
-                  fontSize: '0.88rem',
-                  gap: '0.65rem',
-                  background: 'rgba(255,255,255,0.04)',
-                  border: '1px solid rgba(255,255,255,0.12)',
-                }}
               >
-                <svg width="18" height="18" viewBox="0 0 24 24">
-                  <path
-                    fill="#EA4335"
-                    d="M12 5c1.6 0 3 .6 4.1 1.7l3.1-3.1C17.3 1.8 14.8 1 12 1 7.5 1 3.7 3.6 1.9 7.3l3.7 2.9C6.5 7.3 9 5 12 5z"
-                  />
-                  <path
-                    fill="#4285F4"
-                    d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.6h6.5c-.3 1.5-1.1 2.8-2.4 3.7l3.7 2.9c2.2-2 3.7-5 3.7-8.9z"
-                  />
-                  <path
-                    fill="#FBBC05"
-                    d="M5.6 14.8c-.2-.7-.4-1.5-.4-2.3 0-.8.1-1.6.4-2.3L1.9 7.3C.7 9.7 0 12.3 0 15.2c0 2.8.7 5.5 1.9 7.9l3.7-2.9c-.2-.7-.4-1.5-.4-2.3z"
-                  />
-                  <path
-                    fill="#34A853"
-                    d="M12 23.5c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3 0-5.5-2.3-6.4-5.2L1.9 16.5C3.7 20.9 7.5 23.5 12 23.5z"
-                  />
-                </svg>
-                <span>{mode === 'signin' ? 'Continue with Google' : 'Sign Up with Google'}</span>
+                {pending === 'google' ? (
+                  <Loader2 size={18} className="animate-spin" />
+                ) : (
+                  <GoogleIcon />
+                )}
+                {signingUp ? 'Sign up with Google' : 'Continue with Google'}
               </button>
             </form>
+            <LoginArtwork />
           </div>
 
-          {/* ── RIGHT COLUMN: ONLY BOLD TYPEWRITER TEXT & ANIMATION ── */}
-          <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: '1rem' }}>
-            <TypewriterText />
-          </div>
+          <ul className="login-benefits" role="list">
+            <li>
+              <ShieldCheck size={17} />
+              Secure sign-in
+            </li>
+            <li>
+              <Cloud size={17} />
+              Synced workouts and posture logs
+            </li>
+            <li>
+              <Target size={17} />
+              Saved diet goals and personal records
+            </li>
+          </ul>
         </div>
-
-        {/* ── Security / Feature Trust Badges ── */}
-        <div style={{ marginTop: '2.5rem', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '0.85rem' }}>
-          {[
-            { icon: <ShieldCheck size={16} />, text: 'End-to-end encrypted user authentication' },
-            { icon: <Dumbbell size={16} />, text: 'Cloud synchronisation for workout & posture logs' },
-            { icon: <span style={{ fontSize: '1rem' }}>🥗</span>, text: 'Persistent diet targets & personal records' },
-          ].map((item, i) => (
-            <div
-              key={i}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.85rem',
-                color: 'var(--text2)',
-                fontSize: '0.84rem',
-                background: 'rgba(255,255,255,0.02)',
-                padding: '0.75rem 1rem',
-                borderRadius: 12,
-                border: '1px solid rgba(255,255,255,0.05)',
-              }}
-            >
-              <span style={{ color: 'var(--accent)', display: 'flex', alignItems: 'center' }}>{item.icon}</span>
-              {item.text}
-            </div>
-          ))}
-        </div>
-      </div>
-    </CinematicLayout>
-  );
+      </main>
+    </>
+  )
 }
 
-function TypewriterText() {
-  const quote = "“No great thing is created suddenly.”";
-  const [text, setText] = React.useState('');
-  const [isDeleting, setIsDeleting] = React.useState(false);
-
-  React.useEffect(() => {
-    let timer;
-
-    if (isDeleting) {
-      timer = setTimeout(() => {
-        setText((prev) => prev.substring(0, prev.length - 1));
-        if (text.length <= 1) {
-          setIsDeleting(false);
-        }
-      }, 30);
-    } else {
-      if (text.length < quote.length) {
-        timer = setTimeout(() => {
-          setText(quote.substring(0, text.length + 1));
-        }, 55);
-      } else {
-        timer = setTimeout(() => {
-          setIsDeleting(true);
-        }, 3600);
-      }
-    }
-
-    return () => clearTimeout(timer);
-  }, [text, isDeleting]);
-
-  const isComplete = text.length >= quote.length;
-
+function GoogleIcon() {
   return (
-    <div style={{ position: 'relative', width: '100%', maxWidth: 580 }}>
-      <div
-        style={{
-          fontFamily: "'Outfit', sans-serif",
-          fontSize: 'clamp(2.4rem, 4.4vw, 3.8rem)',
-          fontWeight: 900,
-          lineHeight: 1.18,
-          color: '#ffffff',
-          letterSpacing: '-0.02em',
-        }}
-      >
-        <span
-          style={{
-            background: 'linear-gradient(135deg, #ffffff 20%, #ffa080 65%, var(--accent) 100%)',
-            WebkitBackgroundClip: 'text',
-            WebkitTextFillColor: 'transparent',
-          }}
-        >
-          {text}
-        </span>
-        <span
-          style={{
-            display: 'inline-block',
-            width: '5px',
-            height: 'clamp(2.2rem, 4vw, 3.4rem)',
-            background: 'var(--accent)',
-            marginLeft: '8px',
-            verticalAlign: 'middle',
-            boxShadow: '0 0 16px var(--accent)',
-            animation: 'aiPulse 0.9s infinite',
-          }}
-        />
-      </div>
-
-      <div
-        style={{
-          fontFamily: "'Outfit', sans-serif",
-          fontSize: 'clamp(1.3rem, 2.2vw, 1.8rem)',
-          fontWeight: 700,
-          color: 'var(--accent)',
-          textAlign: 'right',
-          marginTop: '1.4rem',
-          letterSpacing: '0.04em',
-          opacity: isComplete ? 1 : 0.3,
-          transform: isComplete ? 'translateY(0)' : 'translateY(4px)',
-          transition: 'all 0.5s ease',
-          textShadow: '0 0 20px rgba(255,107,53,0.35)',
-        }}
-      >
-        - Epictetus
-      </div>
-    </div>
-  );
+    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24">
+      <path
+        fill="#EA4335"
+        d="M12 5c1.6 0 3 .6 4.1 1.7l3.1-3.1C17.3 1.8 14.8 1 12 1 7.5 1 3.7 3.6 1.9 7.3l3.7 2.9C6.5 7.3 9 5 12 5z"
+      />
+      <path
+        fill="#4285F4"
+        d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.6h6.5c-.3 1.5-1.1 2.8-2.4 3.7l3.7 2.9c2.2-2 3.7-5 3.7-8.9z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M5.6 14.8c-.2-.7-.4-1.5-.4-2.3 0-.8.1-1.6.4-2.3L1.9 7.3C.7 9.7 0 12.3 0 15.2c0 2.8.7 5.5 1.9 7.9l3.7-2.9c-.2-.7-.4-1.5-.4-2.3z"
+      />
+      <path
+        fill="#34A853"
+        d="M12 23.5c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3 0-5.5-2.3-6.4-5.2L1.9 16.5C3.7 20.9 7.5 23.5 12 23.5z"
+      />
+    </svg>
+  )
 }
-

@@ -1,0 +1,209 @@
+.landing-root .showcase-page {
+  background: var(--canvas);
+  font-family: var(--font-body);
+  padding-block: clamp(32px, 5vw, 72px);
+}
+
+.showcase-page .section-header {
+  position: relative;
+  text-align: left;
+  margin: 0 0 clamp(28px, 4vw, 52px);
+  padding-bottom: 28px;
+  border-bottom: 1px solid var(--line);
+}
+
+.showcase-page .section-header::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 30%;
+  background: linear-gradient(
+    116deg,
+    transparent 25%,
+    #d0000026 25% 36%,
+    transparent 36% 39%,
+    #d0000066 39% 57%,
+    transparent 57% 60%,
+    #d0000033 60% 68%,
+    transparent 68%
+  );
+  mask-image: linear-gradient(black, transparent);
+  pointer-events: none;
+}
+
+.showcase-page .section-label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font: 700 var(--size-label)/1.5 var(--font-heading);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--highlight);
+}
+
+.showcase-page .section-header .section-label::before {
+  content: '';
+  width: 30px;
+  height: 12px;
+  transform: skewX(-28deg);
+  background: repeating-linear-gradient(90deg, var(--red) 0 6px, transparent 6px 10px);
+}
+
+.showcase-page .section-title {
+  margin: 14px 0;
+  font:
+    400 var(--size-title)/1.16 Anton,
+    Impact,
+    sans-serif;
+  letter-spacing: -0.012em;
+  text-transform: uppercase;
+  transform: skewX(-6deg);
+  transform-origin: left bottom;
+  text-wrap: balance;
+}
+
+.showcase-page :is(.gradient-text, .gradient-text-fire, .metric-val) {
+  background: none;
+  color: var(--highlight);
+  -webkit-text-fill-color: currentColor;
+}
+
+.showcase-page :is(.section-desc, .card-desc, .showcase-sub) {
+  margin-inline: 0;
+  color: var(--muted);
+  font: 400 var(--size-body)/1.65 var(--font-body);
+}
+
+.showcase-page :is(.zigzag-row, .zigzag-finale, .phone-frame) {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: linear-gradient(135deg, #ffffff09, transparent 55%), var(--surface);
+  box-shadow: inset 0 1px #ffffff0d;
+  transition:
+    border-color 0.2s,
+    transform 0.2s;
+}
+
+.showcase-page :is(.zigzag-row, .zigzag-finale, .showcase-grid) {
+  scroll-margin-top: calc(var(--topbar-h) + 18px);
+}
+
+.showcase-page :is(.zigzag-row, .zigzag-finale):is(:hover, :focus-within) {
+  border-color: var(--highlight);
+  transform: translateY(-3px);
+}
+
+.showcase-page .card-icon-wrap {
+  background: color-mix(in srgb, var(--highlight) 9%, transparent);
+  color: var(--highlight);
+  border: 1px solid color-mix(in srgb, var(--highlight) 26%, transparent);
+  border-radius: 14px;
+}
+
+.showcase-page :is(.card-title, .showcase-headline, .metric-val) {
+  font-family: var(--font-body);
+  font-weight: 650;
+  letter-spacing: -0.03em;
+}
+
+.showcase-page .card-title {
+  font-size: var(--size-card);
+}
+
+.showcase-page .zigzag-card > div:last-child {
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.showcase-page .preview-mini-metric {
+  border-left: 3px solid var(--highlight);
+  border-radius: 12px;
+}
+
+.showcase-page .showcase-grid > * {
+  min-width: 0;
+}
+
+.showcase-page .phone-frame {
+  min-height: 0;
+  justify-content: center;
+  gap: 20px;
+}
+
+.showcase-page .showcase-tabs {
+  background: var(--canvas);
+  border-radius: 14px;
+  gap: 4px;
+  padding: 5px;
+  margin: 0;
+}
+
+.showcase-page .stab {
+  flex: 1 1 auto;
+  border-radius: 10px;
+  border-color: transparent;
+  min-height: 40px;
+  font-family: var(--font-body);
+}
+
+.showcase-page .stab.active {
+  background: var(--red);
+  color: var(--frost);
+}
+
+.showcase-page .showcase-metrics {
+  gap: 10px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.showcase-page .metric-box {
+  padding: 14px 18px;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+
+.showcase-page .showcase-info .btn {
+  align-self: flex-start;
+  max-width: 100%;
+  text-align: center;
+  white-space: normal;
+}
+
+@media (max-width: 760px) {
+  .showcase-page .section-header::after {
+    display: none;
+  }
+
+  .showcase-page .showcase-info {
+    gap: 16px;
+  }
+
+  .showcase-page .showcase-info .btn {
+    width: 100%;
+  }
+
+  .showcase-page .phone-frame .showcase-tabs .stab {
+    padding-inline: 6px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .showcase-page :is(.section-header, .features-zigzag-container, .showcase-grid) {
+    animation: showcase-enter 0.4s ease-out;
+  }
+
+  @keyframes showcase-enter {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .showcase-page * {
+    animation: none;
+    transition: none;
+  }
+}

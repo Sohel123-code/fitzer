@@ -1,0 +1,57 @@
+.camera-layout {
+  display: grid;
+  grid-template-columns: minmax(285px, 1fr) 2fr;
+  gap: 1.5rem;
+  margin-block: 2rem;
+}
+.camera-assistant label {
+  display: block;
+  font-size: var(--size-control);
+  margin-bottom: 1rem;
+}
+.camera-assistant .cn-input {
+  margin-top: 0.4rem;
+}
+.camera-assistant p,
+.camera-assistant footer {
+  color: var(--muted);
+  margin-top: 0.7rem;
+}
+.camera-actions {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+.camera-preview {
+  align-self: start;
+  position: relative;
+  border-radius: 12px;
+  background: var(--pitch);
+  overflow: hidden;
+}
+.camera-preview video,
+.camera-preview canvas {
+  display: block;
+  transform: scaleX(-1);
+  width: 100%;
+  aspect-ratio: 16/9;
+  object-fit: contain;
+}
+.camera-preview canvas,
+.camera-preview span {
+  position: absolute;
+  inset: 0;
+}
+.camera-preview span {
+  inset: 10px auto auto 10px;
+  color: var(--frost);
+  background: #0f0a0ac0;
+  padding: 0.5rem;
+  border-radius: 8px;
+  font-size: var(--size-small);
+}
+@media (max-width: 760px) {
+  .camera-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

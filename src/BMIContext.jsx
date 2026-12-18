@@ -1,14 +1,7 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react'
 
-const BMIContext = createContext();
-
-export const useBMI = () => {
-  const context = useContext(BMIContext);
-  if (!context) {
-    throw new Error('useBMI must be used within a BMIProvider');
-  }
-  return context;
-};
+import { BMIContext } from './useBMI'
+import { queueFitnessChanges } from './lib/fitnessSync'
 
 const DEFAULT_BMI_DATA = {
   bmi: 0,
@@ -21,98 +14,93 @@ const DEFAULT_BMI_DATA = {
   bodyFatPercentage: 0,
   geneticCondition: '',
   activityLevel: 'moderate',
-  fitnessGoal: 'maintain'
-};
+  fitnessGoal: 'maintain',
+}
 
 export const BMIProvider = ({ children }) => {
-  const [bmiData, setBmiData] = useState(DEFAULT_BMI_DATA);
+  const [bmiData, setBmiData] = useState(DEFAULT_BMI_DATA)
 
   // Helper to get active user ID
   const getActiveUserId = () => {
     try {
-      const u = JSON.parse(localStorage.getItem('fitzer.user') || '{}');
-      return u?.id || null;
+      const u = JSON.parse(localStorage.getItem('fitzer.user') || '{}')
+      return u?.id || null
     } catch {
-      return null;
+      return null
     }
-  };
+  }
 
-  const loadUserData = () => {
+  const loadUserData = React.useCallback(() => {
     try {
-      const uid = getActiveUserId();
+      const uid = getActiveUserId()
       if (uid) {
-        const saved = JSON.parse(localStorage.getItem(`fitzer.bmi.${uid}`) || 'null');
+        const saved = JSON.parse(localStorage.getItem(`fitzer.bmi.${uid}`) || 'null')
         if (saved && typeof saved === 'object') {
-          setBmiData(prev => ({ ...DEFAULT_BMI_DATA, ...saved }));
-          return;
+          setBmiData({ ...DEFAULT_BMI_DATA, ...saved })
+          return
         }
       }
-      setBmiData(DEFAULT_BMI_DATA);
+      setBmiData(DEFAULT_BMI_DATA)
     } catch (error) {
-      console.error('Error loading user BMI data:', error);
-      setBmiData(DEFAULT_BMI_DATA);
+      console.error('Error loading user BMI data:', error)
+      setBmiData(DEFAULT_BMI_DATA)
     }
-  };
+  }, [])
 
   useEffect(() => {
-    loadUserData();
+    loadUserData()
 
-    // Listen for storage or hash changes (e.g. login/logout)
-    const handleStorage = () => loadUserData();
-    window.addEventListener('storage', handleStorage);
-    window.addEventListener('hashchange', handleStorage);
+    // Listen for storage changes (e.g. login/logout)
+    const handleStorage = () => loadUserData()
+    window.addEventListener('storage', handleStorage)
     return () => {
-      window.removeEventListener('storage', handleStorage);
-      window.removeEventListener('hashchange', handleStorage);
-    };
-  }, []);
+      window.removeEventListener('storage', handleStorage)
+    }
+  }, [loadUserData])
 
   const updateBMI = (newData, explicitUid = null) => {
-    const uid = explicitUid || getActiveUserId();
-    const updatedData = { ...bmiData, ...newData };
-    setBmiData(updatedData);
+    const uid = explicitUid || getActiveUserId()
+    const updatedData = { ...bmiData, ...newData }
+    setBmiData(updatedData)
 
     try {
       if (uid) {
-        localStorage.setItem(`fitzer.bmi.${uid}`, JSON.stringify(updatedData));
+        localStorage.setItem(`fitzer.bmi.${uid}`, JSON.stringify(updatedData))
+        queueFitnessChanges(uid, newData)
       }
-      localStorage.setItem('fitzer.bmi', JSON.stringify(updatedData));
+      localStorage.setItem('fitzer.bmi', JSON.stringify(updatedData))
     } catch (error) {
-      console.error('Error saving BMI data:', error);
+      console.error('Error saving BMI data:', error)
     }
-  };
+  }
 
   const calculateBMI = (height, weight) => {
     if (height > 0 && weight > 0) {
-      const heightInMeters = height / 100;
-      const bmi = weight / (heightInMeters * heightInMeters);
-      let category = '';
+      const heightInMeters = height / 100
+      const bmi = weight / (heightInMeters * heightInMeters)
+      let category = ''
 
       if (bmi < 18.5) {
-        category = 'Underweight';
+        category = 'Underweight'
       } else if (bmi >= 18.5 && bmi < 25) {
-        category = 'Normal';
+        category = 'Normal'
       } else if (bmi >= 25 && bmi < 30) {
-        category = 'Overweight';
+        category = 'Overweight'
       } else {
-        category = 'Obese';
+        category = 'Obese'
       }
 
-      return { bmi: Math.round(bmi * 10) / 10, bmiCategory: category };
+      return { bmi: Math.round(bmi * 10) / 10, bmiCategory: category }
     }
-    return { bmi: 0, bmiCategory: '' };
-  };
+    return { bmi: 0, bmiCategory: '' }
+  }
 
   const value = {
     bmiData,
     updateBMI,
     calculateBMI,
-    loadUserData
-  };
+    loadUserData,
+  }
 
-  return (
-    <BMIContext.Provider value={value}>
-      {children}
-    </BMIContext.Provider>
-  );
-};
+  return <BMIContext.Provider value={value}>{children}</BMIContext.Provider>
+}

@@ -1,10 +1,19 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
-import App from './App.jsx'
+import { oldLinks } from './navigation'
+import App from './App'
 
-createRoot(document.getElementById('root')).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-)
+export default function mount(Page, access) {
+  if (access === 'home' && oldLinks.has(location.hash)) {
+    location.replace(oldLinks.get(location.hash))
+    return
+  }
+  createRoot(document.getElementById('root')).render(
+    <StrictMode>
+      <App access={access}>
+        <Page />
+      </App>
+    </StrictMode>,
+  )
+}
