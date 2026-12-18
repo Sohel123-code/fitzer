@@ -1,7 +1,7 @@
 .feature-carousel {
   --ink: var(--frost);
-  --muted: #b9bbbe;
-  --line: #f4fff82e;
+  --muted: #f2f0efbf;
+  --line: #ffffff2e;
   --highlight: var(--gold);
   color-scheme: dark;
   color: var(--ink);

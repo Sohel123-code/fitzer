@@ -45,7 +45,7 @@
 .camera-preview span {
   inset: 10px auto auto 10px;
   color: var(--frost);
-  background: #0f0a0ac0;
+  background: #000000c0;
   padding: 0.5rem;
   border-radius: 8px;
   font-size: var(--size-small);

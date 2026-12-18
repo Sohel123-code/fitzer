@@ -49,7 +49,7 @@ export default function Preloader({ onDone }) {
   )
 }
 
-function DumbbellSVG({ size = 80, color = '#d00000' }) {
+function DumbbellSVG({ size = 80, color = '#6d011a' }) {
   const s = size
   // Proportions: bar occupies middle, plates on each side
   const barW = s * 0.38

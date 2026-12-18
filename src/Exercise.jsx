@@ -1410,11 +1410,11 @@ function Calculator() {
     const dashOffset = circumference * (1 - pct)
     let color = 'var(--accent)'
     if (bmiCategory === 'Underweight') color = 'var(--text3)'
-    if (bmiCategory === 'Overweight' || bmiCategory === 'Obese') color = '#e86c69'
+    if (bmiCategory === 'Overweight' || bmiCategory === 'Obese') color = '#a30d32'
     return { radius, circumference, dashOffset, color }
   }, [bmi, bmiCategory])
 
-  const diffColor = (d) => (d === 'high' ? '#e86c69' : d === 'moderate' ? '#ffba08' : '#82b7ca')
+  const diffColor = (d) => (d === 'high' ? '#a30d32' : d === 'moderate' ? '#f2f0ef' : '#ffffff')
 
   return (
     <>
@@ -1479,7 +1479,7 @@ function Calculator() {
                         display: 'inline-block',
                         width: 14,
                         height: 14,
-                        border: '2px solid #0f0a0a',
+                        border: '2px solid #000000',
                         borderTopColor: 'transparent',
                         borderRadius: '50%',
                         animation: 'spin 0.7s linear infinite',
@@ -1507,7 +1507,7 @@ function Calculator() {
                 cx="70"
                 cy="70"
                 r={chart.radius}
-                stroke="rgba(244,255,248,0.06)"
+                stroke="rgba(255,255,255,0.06)"
                 strokeWidth="12"
                 fill="none"
               />
@@ -1599,7 +1599,7 @@ function Calculator() {
                 <div
                   key={s.label}
                   style={{
-                    background: 'rgba(244,255,248,0.03)',
+                    background: 'rgba(255,255,255,0.03)',
                     border: '1px solid var(--border)',
                     borderRadius: 10,
                     padding: '0.85rem',
@@ -1707,10 +1707,10 @@ function Calculator() {
                       flexDirection: 'column',
                       gap: '0.5rem',
                       fontSize: 'var(--size-small)',
-                      background: 'rgba(244,255,248,0.02)',
+                      background: 'rgba(255,255,255,0.02)',
                       padding: '0.85rem',
                       borderRadius: 10,
-                      border: '1px solid rgba(244,255,248,0.04)',
+                      border: '1px solid rgba(255,255,255,0.04)',
                     }}
                   >
                     {[
@@ -1756,7 +1756,7 @@ function Calculator() {
                     borderRadius: 10,
                     background: 'var(--grad-btn)',
                     border: 'none',
-                    color: '#f4fff8',
+                    color: '#ffffff',
                     fontWeight: 700,
                     fontSize: 'var(--size-small)',
                     display: 'flex',
@@ -1764,11 +1764,11 @@ function Calculator() {
                     justifyContent: 'center',
                     gap: '0.45rem',
                     cursor: 'pointer',
-                    boxShadow: '0 4px 14px rgba(208,0,0,0.25)',
+                    boxShadow: '0 4px 14px rgba(109,1,26,0.25)',
                     transition: 'all 0.2s ease',
                   }}
                 >
-                  <Play size={13} fill="#f4fff8" />
+                  <Play size={13} fill="#ffffff" />
                   View Guide & Train
                 </button>
               </div>
@@ -1868,9 +1868,9 @@ function Calculator() {
                 top: '1.5rem',
                 left: '1.5rem',
                 zIndex: 100000000,
-                background: 'rgba(27,22,22, 0.85)',
-                border: '1.5px solid rgba(244,255,248, 0.35)',
-                color: '#f4fff8',
+                background: 'rgba(26,26,26, 0.85)',
+                border: '1.5px solid rgba(255,255,255, 0.35)',
+                color: '#ffffff',
                 width: 50,
                 height: 50,
                 borderRadius: '50%',
@@ -1883,15 +1883,15 @@ function Calculator() {
                 transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
               }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.background = 'var(--accent)'
-                e.currentTarget.style.color = '#f4fff8'
+                e.currentTarget.style.background = 'var(--red)'
+                e.currentTarget.style.color = '#ffffff'
                 e.currentTarget.style.borderColor = 'var(--accent)'
                 e.currentTarget.style.transform = 'scale(1.1)'
               }}
               onMouseLeave={(e) => {
-                e.currentTarget.style.background = 'rgba(27,22,22, 0.85)'
-                e.currentTarget.style.color = '#f4fff8'
-                e.currentTarget.style.borderColor = 'rgba(244,255,248, 0.35)'
+                e.currentTarget.style.background = 'rgba(26,26,26, 0.85)'
+                e.currentTarget.style.color = '#ffffff'
+                e.currentTarget.style.borderColor = 'rgba(255,255,255, 0.35)'
                 e.currentTarget.style.transform = 'scale(1)'
               }}
             >
@@ -1924,8 +1924,8 @@ function Calculator() {
                   height: 'auto',
                   objectFit: 'contain',
                   borderRadius: 16,
-                  boxShadow: '0 0 60px rgba(0,0,0,0.95), 0 0 35px rgba(208,0,0,0.25)',
-                  border: '1px solid rgba(244,255,248,0.12)',
+                  boxShadow: '0 0 60px rgba(0,0,0,0.95), 0 0 35px rgba(109,1,26,0.25)',
+                  border: '1px solid rgba(255,255,255,0.12)',
                   background: '#000',
                 }}
               />
@@ -2045,9 +2045,9 @@ function AITrainingView({ exercise, backendName, streamRef, wsRef, frameTimerRef
     if (W === 0 || H === 0) return
 
     const MIN_VIS = 0.25
-    const lineColor = isCorrect ? '#82b7ca' : '#e86c69'
-    const dotColor = isCorrect ? '#82b7ca' : '#e86c69'
-    const glowColor = isCorrect ? 'rgba(36,123,160,0.45)' : 'rgba(208,0,0,0.45)'
+    const lineColor = isCorrect ? '#ffffff' : '#a30d32'
+    const dotColor = isCorrect ? '#ffffff' : '#a30d32'
+    const glowColor = isCorrect ? 'rgba(163,13,50,0.45)' : 'rgba(109,1,26,0.45)'
 
     ctx.save()
     ctx.lineCap = 'round'
@@ -2325,9 +2325,9 @@ function AITrainingView({ exercise, backendName, streamRef, wsRef, frameTimerRef
     }
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const scoreColor = (v) => (v >= 80 ? '#82b7ca' : v >= 55 ? '#ffba08' : '#e86c69')
-  const postureColor = metrics.correct_posture ? '#82b7ca' : '#e86c69'
-  const WS_COLORS = { connecting: '#ffba08', open: '#82b7ca', closed: '#adaead', error: '#e86c69' }
+  const scoreColor = (v) => (v >= 80 ? '#ffffff' : v >= 55 ? '#f2f0ef' : '#a30d32')
+  const postureColor = metrics.correct_posture ? '#ffffff' : '#a30d32'
+  const WS_COLORS = { connecting: '#f2f0ef', open: '#ffffff', closed: '#f2f0ef', error: '#a30d32' }
   const WS_LABELS = {
     connecting: 'Connecting\u2026',
     open: 'Connected',
@@ -2339,7 +2339,7 @@ function AITrainingView({ exercise, backendName, streamRef, wsRef, frameTimerRef
     background: 'rgba(0,0,0,0.58)',
     backdropFilter: 'blur(12px)',
     WebkitBackdropFilter: 'blur(12px)',
-    border: '1px solid rgba(244,255,248,0.1)',
+    border: '1px solid rgba(255,255,255,0.1)',
     borderRadius: 14,
     padding: '0.85rem 1.1rem',
   }
@@ -2444,7 +2444,7 @@ function AITrainingView({ exercise, backendName, streamRef, wsRef, frameTimerRef
               fontFamily: "'Outfit', sans-serif",
               fontSize: 'var(--size-card)',
               fontWeight: 800,
-              color: '#f4fff8',
+              color: '#ffffff',
               lineHeight: 1.1,
             }}
           >
@@ -2522,7 +2522,7 @@ function AITrainingView({ exercise, backendName, streamRef, wsRef, frameTimerRef
               fontWeight: 900,
               color: 'var(--accent)',
               lineHeight: 1,
-              textShadow: '0 0 20px rgba(208,0,0,0.5)',
+              textShadow: '0 0 20px rgba(109,1,26,0.5)',
             }}
           >
             {metrics.rep_count}
@@ -2557,7 +2557,7 @@ function AITrainingView({ exercise, backendName, streamRef, wsRef, frameTimerRef
               style={{
                 flex: 1,
                 height: 6,
-                background: 'rgba(244,255,248,0.12)',
+                background: 'rgba(255,255,255,0.12)',
                 borderRadius: 4,
                 overflow: 'hidden',
               }}
@@ -2610,8 +2610,8 @@ function AITrainingView({ exercise, backendName, streamRef, wsRef, frameTimerRef
         <div
           style={{
             ...hudPanel,
-            background: 'rgba(15,10,10, 0.78)',
-            borderColor: 'rgba(208,0,0,0.3)',
+            background: 'rgba(0,0,0, 0.78)',
+            borderColor: 'rgba(109,1,26,0.3)',
             boxShadow: '0 8px 32px rgba(0,0,0,0.6)',
           }}
         >
@@ -2648,7 +2648,7 @@ function AITrainingView({ exercise, backendName, streamRef, wsRef, frameTimerRef
           <div
             style={{
               fontSize: 'var(--size-body)',
-              color: '#f4fff8',
+              color: '#ffffff',
               lineHeight: 1.5,
               marginBottom: '0.75rem',
               fontWeight: 600,
@@ -2661,7 +2661,7 @@ function AITrainingView({ exercise, backendName, streamRef, wsRef, frameTimerRef
               style={{
                 flex: 1,
                 height: 7,
-                background: 'rgba(244,255,248,0.12)',
+                background: 'rgba(255,255,255,0.12)',
                 borderRadius: 4,
                 overflow: 'hidden',
               }}
@@ -2670,10 +2670,10 @@ function AITrainingView({ exercise, backendName, streamRef, wsRef, frameTimerRef
                 style={{
                   height: '100%',
                   width: metrics.progress + '%',
-                  background: 'linear-gradient(90deg,#ffba08,#d00000)',
+                  background: 'linear-gradient(90deg,#f2f0ef,#6d011a)',
                   borderRadius: 4,
                   transition: 'width 0.2s ease',
-                  boxShadow: '0 0 10px rgba(208,0,0,0.6)',
+                  boxShadow: '0 0 10px rgba(109,1,26,0.6)',
                 }}
               />
             </div>
@@ -2707,9 +2707,9 @@ function AITrainingView({ exercise, backendName, streamRef, wsRef, frameTimerRef
           style={{
             padding: '0.7rem 1.1rem',
             borderRadius: 12,
-            background: 'rgba(208,0,0,0.18)',
-            border: '1.5px solid rgba(208,0,0,0.6)',
-            color: '#f3a6a4',
+            background: 'rgba(109,1,26,0.18)',
+            border: '1.5px solid rgba(109,1,26,0.6)',
+            color: '#f2f0ef',
             fontWeight: 800,
             fontSize: 'var(--size-label)',
             display: 'flex',
@@ -2723,11 +2723,11 @@ function AITrainingView({ exercise, backendName, streamRef, wsRef, frameTimerRef
             transition: 'background 0.2s ease, transform 0.15s ease',
           }}
           onMouseEnter={(e) => {
-            e.currentTarget.style.background = 'rgba(208,0,0,0.35)'
+            e.currentTarget.style.background = 'rgba(109,1,26,0.35)'
             e.currentTarget.style.transform = 'translateY(-1px)'
           }}
           onMouseLeave={(e) => {
-            e.currentTarget.style.background = 'rgba(208,0,0,0.18)'
+            e.currentTarget.style.background = 'rgba(109,1,26,0.18)'
             e.currentTarget.style.transform = 'translateY(0)'
           }}
         >
@@ -2744,11 +2744,11 @@ function AITrainingView({ exercise, backendName, streamRef, wsRef, frameTimerRef
             top: '50%',
             left: '50%',
             transform: 'translate(-50%,-50%)',
-            background: 'rgba(208,0,0,0.15)',
-            border: '1px solid rgba(208,0,0,0.4)',
+            background: 'rgba(109,1,26,0.15)',
+            border: '1px solid rgba(109,1,26,0.4)',
             borderRadius: 14,
             padding: '1.5rem 2rem',
-            color: '#f3a6a4',
+            color: '#f2f0ef',
             fontSize: 'var(--size-control)',
             textAlign: 'center',
             backdropFilter: 'blur(8px)',

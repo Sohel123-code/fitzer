@@ -193,7 +193,7 @@
   isolation: isolate;
   overflow: hidden;
   padding: clamp(32px, 3.5vw, 50px);
-  background: #0b0808;
+  background: #35000d;
   color: var(--frost);
 }
 
@@ -203,17 +203,17 @@
   z-index: -1;
   inset: 0;
   background:
-    linear-gradient(transparent 35%, #0b0808 76%),
+    linear-gradient(transparent 35%, #35000d 76%),
     linear-gradient(
       117deg,
       transparent 28%,
-      #d0000033 28% 36%,
+      #6d011a33 28% 36%,
       transparent 36% 38%,
-      #d0000088 38% 49%,
+      #6d011a88 38% 49%,
       transparent 49% 50%,
       var(--red) 50% 67%,
       transparent 67% 68%,
-      #d0000099 68% 69%,
+      #6d011a99 68% 69%,
       transparent 69%
     );
 }

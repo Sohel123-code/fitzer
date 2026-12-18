@@ -82,9 +82,9 @@ export function createTracker({ video, canvas, exercise, onPosture, onRep }) {
     if (!points) return
     window.drawConnectors(context, points, window.POSE_CONNECTIONS, {
       lineWidth: 2,
-      color: '#ffba08',
+      color: '#f2f0ef',
     })
-    window.drawLandmarks(context, points, { lineWidth: 1, color: '#d00000', radius: 2 })
+    window.drawLandmarks(context, points, { lineWidth: 1, color: '#a30d32', radius: 2 })
     if (exercise !== 'Bicep Curl') return
 
     // MediaPipe left shoulder, elbow, wrist, hip and knee in video coordinates.

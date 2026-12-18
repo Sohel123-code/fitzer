@@ -76,7 +76,7 @@
   border-radius: 12px;
   border: 1px solid var(--line);
   background: var(--surface);
-  box-shadow: 0 14px 28px #0f0a0a30;
+  box-shadow: 0 14px 28px #00000030;
 }
 #explore-links a {
   display: block;
@@ -140,7 +140,7 @@
     max-height: calc(100dvh - var(--topbar-h));
     overflow: auto;
     background: var(--canvas);
-    box-shadow: 0 12px 18px #0f0a0a30;
+    box-shadow: 0 12px 18px #00000030;
     gap: 0;
     justify-self: stretch;
   }

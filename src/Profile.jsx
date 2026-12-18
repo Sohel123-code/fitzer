@@ -43,18 +43,18 @@ const ACTIVITY_LABEL = {
 }
 
 function bmiColor(bmi) {
-  if (!bmi) return '#adaead'
-  if (bmi < 18.5) return '#82b7ca'
-  if (bmi < 25) return '#f4fff8'
-  if (bmi < 30) return '#ffba08'
-  return '#e86c69'
+  if (!bmi) return '#f2f0ef'
+  if (bmi < 18.5) return '#ffffff'
+  if (bmi < 25) return '#ffffff'
+  if (bmi < 30) return '#f2f0ef'
+  return '#a30d32'
 }
 
 function sleepScore(h) {
   if (!h) return null
-  if (h >= 7 && h <= 9) return { score: 100, label: 'Optimal', color: '#82b7ca' }
-  if (h === 6 || h === 10) return { score: 70, label: 'Fair', color: '#ffba08' }
-  return { score: 35, label: 'Poor', color: '#e86c69' }
+  if (h >= 7 && h <= 9) return { score: 100, label: 'Optimal', color: '#ffffff' }
+  if (h === 6 || h === 10) return { score: 70, label: 'Fair', color: '#f2f0ef' }
+  return { score: 35, label: 'Poor', color: '#a30d32' }
 }
 
 function idealWeightRange(heightCm) {
@@ -66,48 +66,48 @@ function idealWeightRange(heightCm) {
 function bodyFatCategory(fat, gender) {
   if (!fat) return null
   if (gender === 'female') {
-    if (fat < 14) return { label: 'Essential Fat', color: '#82b7ca' }
-    if (fat < 21) return { label: 'Athletic', color: '#ffba08' }
-    if (fat < 25) return { label: 'Fitness', color: '#82b7ca' }
-    if (fat < 32) return { label: 'Average', color: '#ffba08' }
-    return { label: 'Obese Zone', color: '#e86c69' }
+    if (fat < 14) return { label: 'Essential Fat', color: '#ffffff' }
+    if (fat < 21) return { label: 'Athletic', color: '#f2f0ef' }
+    if (fat < 25) return { label: 'Fitness', color: '#ffffff' }
+    if (fat < 32) return { label: 'Average', color: '#f2f0ef' }
+    return { label: 'Obese Zone', color: '#a30d32' }
   }
-  if (fat < 6) return { label: 'Essential Fat', color: '#82b7ca' }
-  if (fat < 14) return { label: 'Athletic', color: '#ffba08' }
-  if (fat < 18) return { label: 'Fitness', color: '#82b7ca' }
-  if (fat < 25) return { label: 'Average', color: '#ffba08' }
-  return { label: 'Obese Zone', color: '#e86c69' }
+  if (fat < 6) return { label: 'Essential Fat', color: '#ffffff' }
+  if (fat < 14) return { label: 'Athletic', color: '#f2f0ef' }
+  if (fat < 18) return { label: 'Fitness', color: '#ffffff' }
+  if (fat < 25) return { label: 'Average', color: '#f2f0ef' }
+  return { label: 'Obese Zone', color: '#a30d32' }
 }
 
 const GOAL_META = {
   lose: {
     label: 'Weight Loss',
     emoji: '🔥',
-    color: '#e86c69',
+    color: '#a30d32',
     tip: 'Aim for a 300–500 kcal deficit daily.',
   },
   maintain: {
     label: 'Maintenance',
     emoji: '⚖️',
-    color: '#ffba08',
+    color: '#f2f0ef',
     tip: 'Eat at TDEE and keep training consistent.',
   },
   gain: {
     label: 'Muscle Gain',
     emoji: '💪',
-    color: '#82b7ca',
+    color: '#ffffff',
     tip: 'Eat 200–300 kcal above TDEE with high protein.',
   },
   build: {
     label: 'Build Muscle',
     emoji: '🏋️',
-    color: '#82b7ca',
+    color: '#ffffff',
     tip: 'Progressive overload + 1.6–2.2g protein/kg.',
   },
   endurance: {
     label: 'Endurance',
     emoji: '🏃',
-    color: '#ffba08',
+    color: '#f2f0ef',
     tip: 'Prioritise carb fuelling and Zone 2 cardio.',
   },
 }
@@ -117,7 +117,7 @@ function StatTile({ label, value, sub, accent }) {
   return (
     <div
       style={{
-        background: 'rgba(244,255,248,0.03)',
+        background: 'rgba(255,255,255,0.03)',
         border: '1px solid var(--border2)',
         borderRadius: 12,
         padding: '1rem',
@@ -168,7 +168,7 @@ function RadialGauge({ value, max, color, label, unit }) {
         <path
           d={`M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}`}
           fill="none"
-          stroke="rgba(244,255,248,0.07)"
+          stroke="rgba(255,255,255,0.07)"
           strokeWidth={9}
           strokeLinecap="round"
         />
@@ -226,7 +226,7 @@ function BarRow({ label, pct, color, right }) {
       <div
         style={{
           height: 7,
-          background: 'rgba(244,255,248,0.06)',
+          background: 'rgba(255,255,255,0.06)',
           borderRadius: 999,
           overflow: 'hidden',
         }}
@@ -441,8 +441,8 @@ export default function Profile() {
                 onClick={(e) => e.stopPropagation()}
                 style={{
                   background: 'var(--surface)',
-                  border: '1px solid rgba(208,0,0,0.35)',
-                  boxShadow: '0 20px 50px rgba(0,0,0,0.8), 0 0 30px rgba(208,0,0,0.15)',
+                  border: '1px solid rgba(109,1,26,0.35)',
+                  boxShadow: '0 20px 50px rgba(0,0,0,0.8), 0 0 30px rgba(109,1,26,0.15)',
                   borderRadius: 18,
                   padding: '2rem',
                   maxWidth: 420,
@@ -455,12 +455,12 @@ export default function Profile() {
                     width: 52,
                     height: 52,
                     borderRadius: '50%',
-                    background: 'rgba(208,0,0,0.14)',
-                    border: '1px solid rgba(208,0,0,0.3)',
+                    background: 'rgba(109,1,26,0.14)',
+                    border: '1px solid rgba(109,1,26,0.3)',
                     display: 'grid',
                     placeItems: 'center',
                     margin: '0 auto 1.25rem',
-                    color: '#e86c69',
+                    color: '#a30d32',
                   }}
                 >
                   <AlertTriangle size={24} />
@@ -500,7 +500,7 @@ export default function Profile() {
                       borderRadius: 10,
                       background: 'var(--red)',
                       border: 'none',
-                      color: '#f4fff8',
+                      color: '#ffffff',
                       fontWeight: 700,
                       fontSize: 'var(--size-control)',
                       cursor: 'pointer',
@@ -508,7 +508,7 @@ export default function Profile() {
                       alignItems: 'center',
                       justifyContent: 'center',
                       gap: '0.4rem',
-                      boxShadow: '0 4px 14px rgba(208,0,0,0.35)',
+                      boxShadow: '0 4px 14px rgba(109,1,26,0.35)',
                       transition: 'all 0.2s',
                     }}
                   >
@@ -595,7 +595,7 @@ export default function Profile() {
               <RadialGauge
                 value={bodyFat}
                 max={50}
-                color={fatCat?.color || '#ffba08'}
+                color={fatCat?.color || '#f2f0ef'}
                 label="Body Fat"
                 unit="%"
               />
@@ -604,13 +604,13 @@ export default function Profile() {
               <RadialGauge
                 value={sleepHours}
                 max={10}
-                color={sleep?.color || '#ffba08'}
+                color={sleep?.color || '#f2f0ef'}
                 label="Sleep hrs"
                 unit="h"
               />
             )}
             {bmr > 0 && (
-              <RadialGauge value={bmr} max={3000} color="#82b7ca" label="BMR kcal" unit="" />
+              <RadialGauge value={bmr} max={3000} color="#ffffff" label="BMR kcal" unit="" />
             )}
           </div>
 
@@ -669,13 +669,13 @@ export default function Profile() {
                 label="BMR"
                 value={`${bmr} kcal`}
                 sub="Calories at complete rest"
-                accent="#82b7ca"
+                accent="#ffffff"
               />
               <StatTile
                 label="TDEE"
                 value={`${tdee} kcal`}
                 sub={ACTIVITY_LABEL[activity]}
-                accent="#ffba08"
+                accent="#f2f0ef"
               />
               <StatTile
                 label="Daily Goal"
@@ -687,7 +687,7 @@ export default function Profile() {
                 label="Protein Target"
                 value={`${Math.round(weightKg * 1.8)}g`}
                 sub="~1.8g per kg body weight"
-                accent="#ffba08"
+                accent="#f2f0ef"
               />
             </div>
 
@@ -695,13 +695,13 @@ export default function Profile() {
               label="BMR"
               pct={(bmr / (tdee || 1)) * 100}
               right={`${bmr} kcal`}
-              color="#82b7ca"
+              color="#ffffff"
             />
             <BarRow
               label="Activity"
               pct={((tdee - bmr) / (tdee || 1)) * 100}
               right={`+${tdee - bmr} kcal`}
-              color="#82b7ca"
+              color="#ffffff"
             />
             <BarRow
               label="Goal Adj."
@@ -785,8 +785,8 @@ export default function Profile() {
                       style={{
                         color:
                           weightKg <= Number(idealRange.high) && weightKg >= Number(idealRange.low)
-                            ? '#ffba08'
-                            : '#ffba08',
+                            ? '#f2f0ef'
+                            : '#f2f0ef',
                       }}
                     >
                       {weightKg < Number(idealRange.low)
@@ -881,14 +881,14 @@ export default function Profile() {
               label="Activity Multiplier"
               pct={(((ACTIVITY_MULT[activity] || 1.55) - 1.2) / (1.9 - 1.2)) * 100}
               right={`×${ACTIVITY_MULT[activity] || 1.55}`}
-              color="#82b7ca"
+              color="#ffffff"
             />
             {sleepHours > 0 && (
               <BarRow
                 label="Sleep Score"
                 pct={sleep?.score || 0}
                 right={`${sleep?.score || 0}%`}
-                color={sleep?.color || '#ffba08'}
+                color={sleep?.color || '#f2f0ef'}
               />
             )}
             {bodyFat > 0 && (
@@ -896,7 +896,7 @@ export default function Profile() {
                 label="Body Fat %"
                 pct={Math.min(bodyFat * 2, 100)}
                 right={`${bodyFat}%`}
-                color={fatCat?.color || '#ffba08'}
+                color={fatCat?.color || '#f2f0ef'}
               />
             )}
           </div>

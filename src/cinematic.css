@@ -7,11 +7,11 @@
   --text2: var(--muted);
   --text3: color-mix(in srgb, var(--ink) 65%, var(--canvas));
   --accent: var(--highlight);
-  --accent2: rgba(255, 186, 8, 0.14);
-  --accent3: rgba(255, 186, 8, 0.07);
-  --accent-glow: 0 0 24px rgba(255, 186, 8, 0.2);
+  --accent2: rgba(163, 13, 50, 0.14);
+  --accent3: rgba(163, 13, 50, 0.07);
+  --accent-glow: 0 0 24px rgba(163, 13, 50, 0.2);
   --accent-red: var(--red);
-  --accent-red2: rgba(208, 0, 0, 0.14);
+  --accent-red2: rgba(109, 1, 26, 0.14);
   --accent-amber: var(--gold);
   --accent-amber2: var(--accent2);
   --grad-primary: var(--red);
@@ -19,8 +19,8 @@
   --grad-fire: linear-gradient(135deg, var(--red), var(--gold));
   --grad-btn: var(--red);
   --border: var(--line);
-  --border2: rgba(244, 255, 248, 0.08);
-  --border-hover: rgba(255, 186, 8, 0.45);
+  --border2: rgba(255, 255, 255, 0.08);
+  --border-hover: rgba(242, 240, 239, 0.45);
   --card: var(--canvas);
   --card-hover: var(--surface);
   --radius: 20px;
@@ -29,8 +29,8 @@
   --grain-opacity: 0.02;
 }
 :root[data-theme='light'] {
-  --accent2: #d0000010;
-  --accent3: #d0000008;
+  --accent2: #6d011a10;
+  --accent3: #6d011a08;
   --border2: var(--line);
   --card: var(--frost);
   --grain-opacity: 0;
@@ -207,11 +207,11 @@ body {
   background: linear-gradient(
     116deg,
     transparent 25%,
-    #d0000026 25% 36%,
+    #6d011a26 25% 36%,
     transparent 36% 39%,
-    #d0000066 39% 57%,
+    #6d011a66 39% 57%,
     transparent 57% 60%,
-    #d0000033 60% 68%,
+    #6d011a33 60% 68%,
     transparent 68%
   );
   mask-image: linear-gradient(transparent, black 25% 75%, transparent);
@@ -659,7 +659,7 @@ body {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: var(--panel-padding);
-  box-shadow: inset 0 1px #f4fff80e;
+  box-shadow: inset 0 1px #ffffff0e;
   transition: border-color 0.2s;
 }
 .cn-card::before,
@@ -676,7 +676,7 @@ body {
   border-color: color-mix(in srgb, var(--highlight) 50%, var(--line));
 }
 .cn-card-accent {
-  border-color: rgba(208, 0, 0, 0.25);
+  border-color: rgba(109, 1, 26, 0.25);
   background: var(--accent3);
 }
 
@@ -740,7 +740,7 @@ body {
 }
 .cn-btn:enabled:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 26px #d0000040;
+  box-shadow: 0 6px 26px #6d011a40;
 }
 .cn-btn:active {
   transform: translateY(0);
@@ -814,7 +814,7 @@ body {
   align-items: center;
   gap: 0.3rem;
   background: var(--accent3);
-  border: 1px solid rgba(208, 0, 0, 0.22);
+  border: 1px solid rgba(109, 1, 26, 0.22);
   color: var(--accent);
   border-radius: 999px;
   padding: 0.25rem 0.75rem;
@@ -848,7 +848,7 @@ body {
 .cn-bubble.user {
   align-self: flex-end;
   background: var(--accent2);
-  border: 1px solid rgba(208, 0, 0, 0.28);
+  border: 1px solid rgba(109, 1, 26, 0.28);
   color: var(--text);
   border-bottom-right-radius: 4px;
 }
@@ -904,7 +904,7 @@ body {
   border-radius: 50%;
   background: var(--grad-btn);
   border: none;
-  color: #f4fff8;
+  color: #ffffff;
   display: grid;
   place-items: center;
   cursor: pointer;
@@ -913,11 +913,11 @@ body {
     box-shadow 0.2s,
     transform 0.2s;
   text-decoration: none;
-  box-shadow: 0 4px 20px rgba(208, 0, 0, 0.4);
+  box-shadow: 0 4px 20px rgba(109, 1, 26, 0.4);
 }
 .cn-fab:hover {
   opacity: 0.88;
-  box-shadow: 0 8px 28px rgba(208, 0, 0, 0.55);
+  box-shadow: 0 8px 28px rgba(109, 1, 26, 0.55);
   transform: scale(1.08);
 }
 
@@ -1028,10 +1028,10 @@ body {
 @keyframes cn-pulse-accent {
   0%,
   100% {
-    box-shadow: 0 0 0 0 rgba(208, 0, 0, 0);
+    box-shadow: 0 0 0 0 rgba(109, 1, 26, 0);
   }
   50% {
-    box-shadow: 0 0 0 8px rgba(208, 0, 0, 0.1);
+    box-shadow: 0 0 0 8px rgba(109, 1, 26, 0.1);
   }
 }
 
@@ -1051,11 +1051,11 @@ body {
   background: var(--bg);
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(208, 0, 0, 0.25);
+  background: rgba(109, 1, 26, 0.25);
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(208, 0, 0, 0.45);
+  background: rgba(109, 1, 26, 0.45);
 }
 
 /* ── Fire glow stat block ── */
@@ -1105,7 +1105,7 @@ body {
   inset: 0;
   background: radial-gradient(
     ellipse 70% 60% at 20% 60%,
-    rgba(208, 0, 0, 0.07) 0%,
+    rgba(109, 1, 26, 0.07) 0%,
     transparent 65%
   );
 }
@@ -1133,8 +1133,8 @@ body {
 
 /* ── Glassmorphism card variant ── */
 .cn-glass {
-  background: rgba(244, 255, 248, 0.03);
-  border: 1px solid rgba(244, 255, 248, 0.08);
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: var(--radius);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
@@ -1145,7 +1145,7 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
-  background: rgba(244, 255, 248, 0.05);
+  background: rgba(255, 255, 255, 0.05);
   border: 1px solid var(--border);
   border-radius: 999px;
   padding: 0.2rem 0.65rem;
@@ -1180,7 +1180,7 @@ body {
   height: 450px;
   top: -10%;
   left: 15%;
-  background: radial-gradient(circle, rgba(208, 0, 0, 0.18) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(109, 1, 26, 0.18) 0%, transparent 70%);
   animation-duration: 22s;
 }
 .cn-orb-2 {
@@ -1188,7 +1188,7 @@ body {
   height: 550px;
   bottom: 10%;
   right: -5%;
-  background: radial-gradient(circle, rgba(208, 0, 0, 0.14) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(109, 1, 26, 0.14) 0%, transparent 70%);
   animation-duration: 26s;
 }
 .cn-orb-3 {
@@ -1196,7 +1196,7 @@ body {
   height: 380px;
   top: 45%;
   left: -8%;
-  background: radial-gradient(circle, rgba(36, 123, 160, 0.12) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(163, 13, 50, 0.12) 0%, transparent 70%);
   animation-duration: 20s;
 }
 @keyframes orb-drift {
@@ -1218,10 +1218,10 @@ body {
   position: relative;
   border-radius: 16px;
   overflow: hidden;
-  border: 1px solid rgba(208, 0, 0, 0.25);
+  border: 1px solid rgba(109, 1, 26, 0.25);
   box-shadow:
     0 0 30px rgba(0, 0, 0, 0.8),
-    inset 0 0 20px rgba(208, 0, 0, 0.05);
+    inset 0 0 20px rgba(109, 1, 26, 0.05);
 }
 .cn-reticle-tl,
 .cn-reticle-tr,
@@ -1260,7 +1260,7 @@ body {
 .cn-scanline-active {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, transparent, rgba(208, 0, 0, 0.2) 50%, transparent);
+  background: linear-gradient(180deg, transparent, rgba(109, 1, 26, 0.2) 50%, transparent);
   height: 20%;
   animation: scan-pass 2.5s ease-in-out infinite;
   pointer-events: none;
@@ -1324,14 +1324,14 @@ body {
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  border: 1px dashed rgba(208, 0, 0, 0.5);
+  border: 1px dashed rgba(109, 1, 26, 0.5);
   animation: spin-clockwise 14s linear infinite;
 }
 .cn-ai-orb-ring-2 {
   position: absolute;
   inset: 12px;
   border-radius: 50%;
-  border: 1px solid rgba(208, 0, 0, 0.4);
+  border: 1px solid rgba(109, 1, 26, 0.4);
   border-top-color: transparent;
   border-bottom-color: transparent;
   animation: spin-counter 9s linear infinite;
@@ -1342,14 +1342,14 @@ body {
   border-radius: 50%;
   background: radial-gradient(
     circle at 35% 35%,
-    #ffba08 0%,
-    #ffba08 45%,
-    #d00000 80%,
-    #247ba0 100%
+    #f2f0ef 0%,
+    #f2f0ef 45%,
+    #6d011a 80%,
+    #a30d32 100%
   );
   box-shadow:
-    0 0 32px rgba(208, 0, 0, 0.6),
-    inset 0 0 16px rgba(244, 255, 248, 0.6);
+    0 0 32px rgba(109, 1, 26, 0.6),
+    inset 0 0 16px rgba(255, 255, 255, 0.6);
   animation: pulse-core 3s ease-in-out infinite alternate;
 }
 @keyframes spin-clockwise {
@@ -1365,11 +1365,11 @@ body {
 @keyframes pulse-core {
   0% {
     transform: scale(0.92);
-    filter: drop-shadow(0 0 14px rgba(208, 0, 0, 0.4));
+    filter: drop-shadow(0 0 14px rgba(109, 1, 26, 0.4));
   }
   100% {
     transform: scale(1.08);
-    filter: drop-shadow(0 0 28px rgba(208, 0, 0, 0.85));
+    filter: drop-shadow(0 0 28px rgba(109, 1, 26, 0.85));
   }
 }
 
@@ -1426,7 +1426,7 @@ body {
   position: relative;
 }
 .cn-streak-flame svg {
-  filter: drop-shadow(0 0 8px #ffba08) drop-shadow(0 0 16px #d00000);
+  filter: drop-shadow(0 0 8px #f2f0ef) drop-shadow(0 0 16px #6d011a);
   animation: flame-flicker 1.8s ease-in-out infinite alternate;
 }
 @keyframes flame-flicker {
@@ -1691,10 +1691,10 @@ button.guide-video:hover {
   margin-bottom: 6px;
 }
 .guide-cues svg {
-  color: #82b7ca;
+  color: var(--highlight);
 }
 .guide-insight {
-  background: linear-gradient(125deg, #ffba080d, transparent), var(--surface);
+  background: linear-gradient(125deg, #6d011a40, transparent), var(--surface);
 }
 @media (max-width: 850px) {
   .guide-grid {

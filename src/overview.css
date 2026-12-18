@@ -13,10 +13,10 @@
 }
 
 .home-overview {
-  --glass-edge: #f4fff82b;
+  --glass-edge: #ffffff2b;
   --accent-color: var(--gold);
   --highlight: var(--gold);
-  --muted: #b9bbbe;
+  --muted: #f2f0efbf;
   color: var(--frost);
   font-family: var(--font-body);
   background: var(--pitch);
@@ -28,7 +28,7 @@
 }
 
 .home-overview .tools-section {
-  --accent-color: color-mix(in srgb, var(--blue) 50%, var(--frost));
+  --accent-color: var(--frost);
 }
 
 .home-overview h2 {
@@ -71,7 +71,7 @@
   border-radius: 20px;
   border: 1px solid var(--glass-edge);
   background: var(--pitch);
-  box-shadow: inset 0 1px #f4fff80e;
+  box-shadow: inset 0 1px #ffffff0e;
   transition: border-color 0.2s;
 }
 

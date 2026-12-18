@@ -328,7 +328,7 @@ export default function Features() {
                           cy="80"
                           r="65"
                           fill="none"
-                          stroke="#0f0a0a"
+                          stroke="#000000"
                           strokeWidth="14"
                         />
                         <circle
@@ -346,8 +346,8 @@ export default function Features() {
                         />
                         <defs>
                           <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                            <stop offset="0%" stopColor="#ffba08" />
-                            <stop offset="100%" stopColor="#d00000" />
+                            <stop offset="0%" stopColor="#a30d32" />
+                            <stop offset="100%" stopColor="#6d011a" />
                           </linearGradient>
                         </defs>
                       </svg>

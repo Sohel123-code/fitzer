@@ -53,7 +53,7 @@ export default function Home() {
             inset: 0,
             zIndex: 0,
             background:
-              'radial-gradient(ellipse 65% 60% at 15% 55%, rgba(208,0,0,0.09) 0%, transparent 65%)',
+              'radial-gradient(ellipse 65% 60% at 15% 55%, rgba(109,1,26,0.09) 0%, transparent 65%)',
           }}
         />
 
@@ -75,8 +75,8 @@ export default function Home() {
               alignItems: 'center',
               gap: '0.4rem',
               marginBottom: '1.5rem',
-              background: 'rgba(208,0,0,0.10)',
-              border: '1px solid rgba(208,0,0,0.28)',
+              background: 'rgba(109,1,26,0.10)',
+              border: '1px solid rgba(109,1,26,0.28)',
               borderRadius: '999px',
               padding: '0.3rem 0.85rem',
               width: 'fit-content',
@@ -171,7 +171,7 @@ export default function Home() {
               zIndex: 2,
               pointerEvents: 'none',
               background:
-                'linear-gradient(90deg, #0f0a0a 0%, transparent 30%, transparent 70%, #0f0a0a 100%)',
+                'linear-gradient(90deg, #000000 0%, transparent 30%, transparent 70%, #000000 100%)',
             }}
           />
           <div
@@ -183,7 +183,7 @@ export default function Home() {
               height: '35%',
               zIndex: 2,
               pointerEvents: 'none',
-              background: 'linear-gradient(to top, #0f0a0a, transparent)',
+              background: 'linear-gradient(to top, #000000, transparent)',
             }}
           />
           <div
@@ -195,7 +195,7 @@ export default function Home() {
               height: '15%',
               zIndex: 2,
               pointerEvents: 'none',
-              background: 'linear-gradient(to bottom, #0f0a0a, transparent)',
+              background: 'linear-gradient(to bottom, #000000, transparent)',
             }}
           />
           {/* Fire tint overlay */}
@@ -206,7 +206,7 @@ export default function Home() {
               zIndex: 2,
               pointerEvents: 'none',
               background:
-                'radial-gradient(ellipse 80% 80% at 50% 40%, rgba(208,0,0,0.06) 0%, transparent 60%)',
+                'radial-gradient(ellipse 80% 80% at 50% 40%, rgba(109,1,26,0.06) 0%, transparent 60%)',
             }}
           />
           <Motion.img

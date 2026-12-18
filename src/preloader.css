@@ -51,7 +51,7 @@
   content: '';
   display: block;
   height: 8px;
-  background: radial-gradient(ellipse, #d0000040, transparent 70%);
+  background: radial-gradient(ellipse, #6d011a40, transparent 70%);
 }
 
 @keyframes intro-fade {

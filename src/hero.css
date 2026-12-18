@@ -5,7 +5,7 @@
   isolation: isolate;
   overflow: hidden;
   --ink: var(--frost);
-  --muted: #b9bbbe;
+  --muted: #f2f0efbf;
   color: var(--ink);
   background: var(--pitch);
 }
@@ -52,7 +52,7 @@
   display: block;
 }
 .hero h1 span:last-child {
-  color: var(--red);
+  color: color-mix(in srgb, var(--blue) 87%, var(--frost));
 }
 .hero-description {
   max-width: min(95%, 49ch);
@@ -147,15 +147,15 @@
   background: linear-gradient(
     90deg,
     transparent 28%,
-    #d0000026 28% 37%,
+    #6d011a 28% 37%,
     transparent 37% 39%,
-    #d0000059 39% 50%,
+    #6d011a 39% 50%,
     transparent 50% 52%,
-    #d00000ab 52% 64%,
+    #6d011a 52% 64%,
     transparent 64% 65%,
-    #d0000060 65% 65.3%,
+    #6d011a 65% 65.3%,
     transparent 65.3% 67%,
-    #d0000030 67% 67.2%,
+    #6d011a 67% 67.2%,
     transparent 67.2%
   );
   mask-image: radial-gradient(ellipse 48% 48%, black 28%, transparent 89%);
@@ -164,7 +164,7 @@
   content: '';
   position: absolute;
   inset: -20% -30%;
-  background-image: radial-gradient(#d0000080 1px, transparent 1px);
+  background-image: radial-gradient(#a30d3280 1px, transparent 1px);
   background-size: 9px 9px;
   mask-image: radial-gradient(ellipse at 68% 50%, black 4%, transparent 48%);
   z-index: -2;
@@ -174,7 +174,7 @@
   position: relative;
   width: min(100cqw, 117cqh);
   opacity: 0;
-  filter: drop-shadow(0 22px 20px #0f0a0a55);
+  filter: drop-shadow(0 22px 20px #00000055);
 }
 .weights img {
   width: 100%;

@@ -199,11 +199,11 @@ export default function Onboarding() {
                   position: 'absolute',
                   inset: 0,
                   borderRadius: '50%',
-                  border: '3px solid rgba(208,0,0,0.2)',
+                  border: '3px solid rgba(109,1,26,0.2)',
                   borderTopColor: 'var(--accent)',
-                  borderRightColor: '#ffba08',
+                  borderRightColor: '#f2f0ef',
                   animation: 'spin 2.2s linear infinite',
-                  boxShadow: '0 0 40px rgba(208,0,0,0.35)',
+                  boxShadow: '0 0 40px rgba(109,1,26,0.35)',
                 }}
               />
               {/* Inner counter-rotating ring */}
@@ -212,7 +212,7 @@ export default function Onboarding() {
                   position: 'absolute',
                   inset: 22,
                   borderRadius: '50%',
-                  border: '2px dashed rgba(244,255,248,0.25)',
+                  border: '2px dashed rgba(255,255,255,0.25)',
                   borderBottomColor: 'var(--accent)',
                   animation: 'spin 3.5s linear infinite reverse',
                 }}
@@ -224,14 +224,14 @@ export default function Onboarding() {
                   inset: 48,
                   borderRadius: '50%',
                   background:
-                    'radial-gradient(circle, rgba(208,0,0,0.3) 0%, rgba(15,10,10,0.9) 80%)',
-                  border: '1px solid rgba(208,0,0,0.5)',
+                    'radial-gradient(circle, rgba(109, 1, 26, 0.3) 0%, rgba(0, 0, 0, 0.9) 80%)',
+                  border: '1px solid rgba(109,1,26,0.5)',
                   display: 'flex',
                   flexDirection: 'column',
                   alignItems: 'center',
                   justifyContent: 'center',
                   backdropFilter: 'blur(10px)',
-                  boxShadow: '0 0 25px rgba(208,0,0,0.4)',
+                  boxShadow: '0 0 25px rgba(109,1,26,0.4)',
                 }}
               >
                 <Brain
@@ -264,10 +264,10 @@ export default function Onboarding() {
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: '0.5rem',
-                  background: 'rgba(208,0,0,0.1)',
+                  background: 'rgba(109,1,26,0.1)',
                   padding: '0.35rem 0.9rem',
                   borderRadius: 999,
-                  border: '1px solid rgba(208,0,0,0.3)',
+                  border: '1px solid rgba(109,1,26,0.3)',
                   marginBottom: '1rem',
                 }}
               >
@@ -305,11 +305,11 @@ export default function Onboarding() {
                 width: '100%',
                 maxWidth: 460,
                 height: 6,
-                background: 'rgba(244,255,248,0.06)',
+                background: 'rgba(255,255,255,0.06)',
                 borderRadius: 999,
                 overflow: 'hidden',
                 marginTop: '2.5rem',
-                border: '1px solid rgba(244,255,248,0.08)',
+                border: '1px solid rgba(255,255,255,0.08)',
               }}
             >
               <Motion.div
@@ -431,10 +431,10 @@ export default function Onboarding() {
                 style={{
                   width: '100%',
                   height: 6,
-                  background: 'rgba(244,255,248,0.06)',
+                  background: 'rgba(255,255,255,0.06)',
                   borderRadius: 999,
                   overflow: 'hidden',
-                  border: '1px solid rgba(244,255,248,0.08)',
+                  border: '1px solid rgba(255,255,255,0.08)',
                 }}
               >
                 <div
@@ -550,14 +550,14 @@ export default function Onboarding() {
                           width: 22,
                           height: 22,
                           borderRadius: currentQuestion.type === 'multi' ? 6 : '50%',
-                          border: `2px solid ${isSelected ? 'var(--accent)' : 'rgba(244,255,248,0.2)'}`,
-                          background: isSelected ? 'var(--accent)' : 'transparent',
+                          border: `2px solid ${isSelected ? 'var(--accent)' : 'rgba(255,255,255,0.2)'}`,
+                          background: isSelected ? 'var(--red)' : 'transparent',
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'center',
                         }}
                       >
-                        {isSelected && <Check size={14} color="#f4fff8" strokeWidth={3} />}
+                        {isSelected && <Check size={14} color="#ffffff" strokeWidth={3} />}
                       </div>
                     </div>
                   )
@@ -572,7 +572,7 @@ export default function Onboarding() {
                   justifyContent: 'space-between',
                   flexWrap: 'wrap',
                   gap: '0.75rem',
-                  borderTop: '1px solid rgba(244,255,248,0.08)',
+                  borderTop: '1px solid rgba(255,255,255,0.08)',
                   paddingTop: '1.5rem',
                 }}
               >

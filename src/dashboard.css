@@ -65,7 +65,7 @@
   background: var(--canvas);
   border: 1px solid var(--line);
   border-radius: 16px;
-  box-shadow: 0 8px 32px #0f0a0a42;
+  box-shadow: 0 8px 32px #00000042;
 }
 .dashboard-chat header {
   justify-content: space-between;
@@ -83,7 +83,7 @@
   font-size: var(--size-control);
 }
 .dashboard-chat .user {
-  background: #247ba029;
+  background: #a30d3229;
   text-align: right;
 }
 .dashboard-chat input {

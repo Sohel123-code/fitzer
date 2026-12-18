@@ -20,11 +20,11 @@
   background: linear-gradient(
     116deg,
     transparent 25%,
-    #d0000026 25% 36%,
+    #6d011a26 25% 36%,
     transparent 36% 39%,
-    #d0000066 39% 57%,
+    #6d011a66 39% 57%,
     transparent 57% 60%,
-    #d0000033 60% 68%,
+    #6d011a33 60% 68%,
     transparent 68%
   );
   mask-image: linear-gradient(black, transparent);

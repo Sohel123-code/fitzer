@@ -1,8 +1,8 @@
 .landing-root {
   --font-head: var(--font-heading);
-  --cool: color-mix(in srgb, var(--blue) 55%, var(--ink));
-  --warm-dim: #ffba081a;
-  --cool-dim: #247ba029;
+  --cool: color-mix(in srgb, var(--blue) 35%, var(--ink));
+  --warm-dim: #f2f0ef1a;
+  --cool-dim: #a30d3229;
   --grad-text: linear-gradient(var(--highlight), var(--highlight));
   padding-top: var(--topbar-h);
 }
@@ -61,7 +61,7 @@ h1.section-title {
   color: var(--frost);
 }
 .btn:hover {
-  box-shadow: 0 6px 26px #d0000040;
+  box-shadow: 0 6px 26px #6d011a40;
 }
 
 .zigzag-row,

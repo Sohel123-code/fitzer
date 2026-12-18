@@ -19,16 +19,16 @@
 }
 
 :root {
-  --pitch: #0f0a0a;
-  --frost: #f4fff8;
-  --red: #d00000;
-  --gold: #ffba08;
-  --blue: #247ba0;
+  --pitch: #000000;
+  --frost: #ffffff;
+  --red: #6d011a;
+  --gold: #f2f0ef;
+  --blue: #a30d32;
   --canvas: var(--pitch);
   --ink: var(--frost);
-  --surface: color-mix(in srgb, var(--canvas) 95%, var(--ink));
+  --surface: color-mix(in srgb, var(--canvas) 50%, #1a1a1a);
   --line: color-mix(in srgb, var(--ink) 14%, transparent);
-  --muted: color-mix(in srgb, var(--ink) 72%, var(--canvas));
+  --muted: color-mix(in srgb, var(--ink) 75%, var(--canvas));
   --highlight: var(--gold);
   --topbar-h: 72px;
   --size-display: clamp(3rem, min(5.5vw, 10svh), 5rem);
@@ -49,6 +49,7 @@
 }
 :root[data-theme='light'] {
   --canvas: var(--frost);
+  --surface: #f2f0ef;
   --ink: var(--pitch);
   --highlight: var(--red);
   color-scheme: light;
@@ -139,5 +140,5 @@ button {
 .site-action:hover,
 .start-button:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 26px #d0000040;
+  box-shadow: 0 6px 26px #6d011a40;
 }

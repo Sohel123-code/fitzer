@@ -1,11 +1,11 @@
 import React from 'react'
 
 /* ── Color System ── */
-const ACCENT = '#ffba08' // Gold accent
-const MUSCLE = '#d00000' // Muscle engagement glow red/pink
-const BONE = '#f4fff8' // Clean off-white limbs
-const JOINT = '#82b7ca' // Cyan joint pivot points
-const GRID = 'rgba(244,255,248,0.06)'
+const ACCENT = '#f2f0ef'
+const MUSCLE = '#a30d32' // Muscle engagement glow
+const BONE = '#ffffff'
+const JOINT = '#6d011a' // Joint pivot points
+const GRID = 'rgba(255,255,255,0.06)'
 
 /* ── Keyframe Animations CSS ── */
 const STYLES = `
@@ -157,7 +157,7 @@ function Canvas({ children, targetMuscle }) {
           y1="210"
           x2="240"
           y2="210"
-          stroke="rgba(244,255,248,0.15)"
+          stroke="rgba(255,255,255,0.15)"
           strokeWidth="2"
           strokeDasharray="4 4"
         />
@@ -172,8 +172,8 @@ function Canvas({ children, targetMuscle }) {
           fontSize: 'var(--size-label)',
           fontWeight: 800,
           color: ACCENT,
-          background: 'rgba(208,0,0,0.08)',
-          border: '1px solid rgba(208,0,0,0.25)',
+          background: 'rgba(109,1,26,0.08)',
+          border: '1px solid rgba(109,1,26,0.25)',
           borderRadius: 20,
           padding: '0.2rem 0.65rem',
           textTransform: 'uppercase',
@@ -188,7 +188,7 @@ function Canvas({ children, targetMuscle }) {
 
 /* ── Anatomical Joint Node ── */
 const Joint = ({ cx, cy, r = 3.5, color = JOINT }) => (
-  <circle cx={cx} cy={cy} r={r} fill={color} stroke="#0f0a0a" strokeWidth="1.5" />
+  <circle cx={cx} cy={cy} r={r} fill={color} stroke="#000000" strokeWidth="1.5" />
 )
 
 /* ── Muscle Glow Aura ── */
@@ -822,7 +822,7 @@ export function WallPushUpAnim() {
   return (
     <Canvas targetMuscle="Upper Chest, Front Shoulders">
       {/* Wall representation */}
-      <line x1="40" y1="20" x2="40" y2="220" stroke="rgba(255,186,8, 0.4)" strokeWidth="4" />
+      <line x1="40" y1="20" x2="40" y2="220" stroke="rgba(242,240,239, 0.4)" strokeWidth="4" />
       <ellipse cx="140" cy="210" rx="50" ry="5" fill="#000" />
 
       <g

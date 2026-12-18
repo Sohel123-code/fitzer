@@ -47,7 +47,7 @@
 .profile-streak.active svg {
   color: var(--gold);
   fill: var(--red);
-  filter: drop-shadow(0 0 6px #ffba0866);
+  filter: drop-shadow(0 0 6px #a30d3266);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -58,7 +58,7 @@
   @keyframes streak-light {
     to {
       transform: scale(1.08) rotate(4deg);
-      filter: drop-shadow(0 0 9px #ffba0899);
+      filter: drop-shadow(0 0 9px #a30d3299);
     }
   }
 }
