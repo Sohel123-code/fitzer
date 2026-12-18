@@ -10,7 +10,6 @@ import {
   Play,
   X,
   Info,
-  CheckCircle2,
   Brain,
   StopCircle,
   Wifi,
@@ -21,7 +20,7 @@ import { useBMI } from './useBMI'
 import { useAuth } from './useAuth'
 import { recordWorkoutDay } from './lib/workoutActivity'
 import { CinematicLayout, AiFab, Kicker } from './CinematicLayout'
-import { ExerciseAnimation } from './ExerciseAnimations'
+import ExerciseGuide from './ExerciseGuide'
 
 export default function Exercise() {
   return (
@@ -1781,100 +1780,32 @@ function Calculator() {
       {/* ── 2D Exercise Animation & Guide Modal ── */}
       <AnimatePresence>
         {selectedExercise && (
-          <div
-            style={{
-              position: 'fixed',
-              inset: 0,
-              zIndex: 9999,
-              background: 'rgba(0, 0, 0, 0.82)',
-              backdropFilter: 'blur(8px)',
-              display: 'grid',
-              placeItems: 'center',
-              padding: '1.5rem',
-            }}
-            onClick={closeModal}
-          >
+          <div className="guide-backdrop" onClick={closeModal}>
             <Motion.div
               initial={{ opacity: 0, scale: 0.92, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.92, y: 20 }}
               transition={{ duration: 0.25 }}
               onClick={(e) => e.stopPropagation()}
-              style={{
-                width: '100%',
-                maxWidth: 820,
-                maxHeight: '90vh',
-                overflowY: 'auto',
-                background: 'var(--bg)',
-                border: '1px solid rgba(208,0,0,0.25)',
-                borderRadius: 16,
-                padding: 'clamp(1rem, 4vw, 2rem)',
-                boxShadow: '0 20px 60px rgba(0,0,0,0.8)',
-                position: 'relative',
-              }}
+              className="exercise-guide"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="exercise-guide-title"
             >
-              {/* Close Button */}
-              <button
-                aria-label="Close exercise guide"
-                onClick={closeModal}
-                style={{
-                  position: 'absolute',
-                  top: '1.25rem',
-                  right: '1.25rem',
-                  background: 'var(--surface)',
-                  border: '1px solid var(--line)',
-                  color: 'var(--text)',
-                  width: 36,
-                  height: 36,
-                  borderRadius: '50%',
-                  display: 'grid',
-                  placeItems: 'center',
-                  cursor: 'pointer',
-                  transition: 'background 0.2s',
-                }}
-              >
-                <X size={20} />
-              </button>
-
-              {/* Modal Header */}
-              <div style={{ marginBottom: '1.5rem', paddingRight: '2.5rem' }}>
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '0.75rem',
-                    flexWrap: 'wrap',
-                    marginBottom: '0.35rem',
-                  }}
-                >
-                  <span
-                    style={{
-                      fontSize: 'var(--size-label)',
-                      fontWeight: 800,
-                      color: diffColor(selectedExercise.difficulty),
-                      background: 'rgba(244,255,248,0.06)',
-                      border: `1px solid ${diffColor(selectedExercise.difficulty)}40`,
-                      borderRadius: 6,
-                      padding: '0.2rem 0.55rem',
-                      letterSpacing: '0.08em',
-                    }}
-                  >
-                    {selectedExercise.difficulty.toUpperCase()}
-                  </span>
-                  <span
-                    style={{
-                      fontSize: 'var(--size-small)',
-                      color: 'var(--text3)',
-                      textTransform: 'capitalize',
-                    }}
-                  >
+              <header className="guide-header">
+                <div>
+                  <p>
                     {selectedExercise.bodyPart} · {selectedExercise.target}
-                  </span>
+                  </p>
+                  <h2 id="exercise-guide-title">{selectedExercise.name}</h2>
                 </div>
-                <h2 className="cn-h2" style={{ margin: 0 }}>
-                  {selectedExercise.name}
-                </h2>
-              </div>
+                <span style={{ '--level': diffColor(selectedExercise.difficulty) }}>
+                  {selectedExercise.difficulty}
+                </span>
+                <button type="button" aria-label="Close exercise guide" onClick={closeModal}>
+                  <X size={20} />
+                </button>
+              </header>
 
               {/* ── AI Training mode: replace modal body ── */}
               {aiMode ? (
@@ -1887,344 +1818,15 @@ function Calculator() {
                   onStop={stopAITraining}
                 />
               ) : (
-                <>
-                  {/* Grid: Left = 2D Animation, Right = Steps & Info */}
-                  <div className="guide-grid">
-                    {/* Video Demo Container */}
-                    <div
-                      onClick={() => {
-                        if (EXERCISE_VIDEOS[selectedExercise.id]) {
-                          setFullscreenVideoUrl(EXERCISE_VIDEOS[selectedExercise.id])
-                        }
-                      }}
-                      style={{
-                        background: '#0f0a0a',
-                        border: '1px solid var(--border)',
-                        borderRadius: 14,
-                        padding: '1.25rem',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        gap: '0.75rem',
-                        cursor: EXERCISE_VIDEOS[selectedExercise.id] ? 'pointer' : 'default',
-                        transition: 'all 0.2s ease',
-                        position: 'relative',
-                      }}
-                    >
-                      <div
-                        style={{
-                          fontSize: 'var(--size-label)',
-                          fontWeight: 800,
-                          color: 'var(--accent)',
-                          letterSpacing: '0.1em',
-                          textTransform: 'uppercase',
-                        }}
-                      >
-                        Exercise Demonstration
-                      </div>
-
-                      {EXERCISE_VIDEOS[selectedExercise.id] ? (
-                        <div
-                          style={{
-                            position: 'relative',
-                            width: '100%',
-                            borderRadius: 10,
-                            overflow: 'hidden',
-                            border: '1px solid rgba(208,0,0,0.15)',
-                            background: '#000',
-                          }}
-                        >
-                          <video
-                            key={selectedExercise.id}
-                            src={EXERCISE_VIDEOS[selectedExercise.id]}
-                            autoPlay
-                            loop
-                            muted
-                            playsInline
-                            style={{
-                              width: '100%',
-                              display: 'block',
-                              borderRadius: 10,
-                              background: '#000',
-                              outline: 'none',
-                              maxHeight: 300,
-                              objectFit: 'contain',
-                              pointerEvents: 'none',
-                            }}
-                          />
-                        </div>
-                      ) : (
-                        <div
-                          style={{
-                            width: '100%',
-                            background: '#0f0a0a',
-                            borderRadius: 10,
-                            padding: '1rem',
-                            display: 'grid',
-                            placeItems: 'center',
-                            minHeight: 200,
-                          }}
-                        >
-                          <ExerciseAnimation exerciseId={selectedExercise.id} />
-                        </div>
-                      )}
-
-                      <div
-                        style={{
-                          fontSize: 'var(--size-label)',
-                          color: 'var(--text3)',
-                          textAlign: 'center',
-                          lineHeight: 1.4,
-                        }}
-                      >
-                        {EXERCISE_VIDEOS[selectedExercise.id]
-                          ? 'Click video to view full screen'
-                          : 'Real demonstration guide'}
-                      </div>
-                    </div>
-
-                    {/* Right Column: Instructions & Specs */}
-                    <div>
-                      {/* Quick Specs */}
-                      <div
-                        style={{
-                          display: 'grid',
-                          gridTemplateColumns: 'repeat(auto-fit, minmax(min(106px, 100%), 1fr))',
-                          overflowWrap: 'anywhere',
-                          gap: '0.65rem',
-                          marginBottom: '1.5rem',
-                        }}
-                      >
-                        {[
-                          ['Sets & Reps', `${selectedExercise.sets} × ${selectedExercise.reps}`],
-                          ['Rest Interval', selectedExercise.rest],
-                          ['Est. Calories', `${selectedExercise.calories} cal`],
-                          ['Duration', selectedExercise.duration],
-                          ['Equipment', selectedExercise.equipment],
-                          ['Intensity', selectedExercise.intensity],
-                        ].map(([label, val]) => (
-                          <div
-                            key={label}
-                            style={{
-                              background: 'rgba(244,255,248,0.03)',
-                              border: '1px solid var(--border)',
-                              borderRadius: 8,
-                              padding: '0.6rem 0.75rem',
-                            }}
-                          >
-                            <div
-                              style={{
-                                fontSize: 'var(--size-label)',
-                                color: 'var(--text3)',
-                                textTransform: 'uppercase',
-                                letterSpacing: '0.05em',
-                              }}
-                            >
-                              {label}
-                            </div>
-                            <div
-                              style={{
-                                fontSize: 'var(--size-control)',
-                                fontWeight: 700,
-                                color: 'var(--text)',
-                                marginTop: '0.15rem',
-                              }}
-                            >
-                              {val}
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-
-                      {/* Step-by-Step Guide */}
-                      <div style={{ marginBottom: '1.5rem' }}>
-                        <h4
-                          style={{
-                            fontSize: 'var(--size-control)',
-                            color: 'var(--accent)',
-                            fontWeight: 700,
-                            textTransform: 'uppercase',
-                            letterSpacing: '0.06em',
-                            marginBottom: '0.85rem',
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: '0.4rem',
-                          }}
-                        >
-                          <CheckCircle2 size={16} /> Step-by-Step Execution Guide
-                        </h4>
-
-                        {(() => {
-                          const data = EXERCISE_INSTRUCTIONS[selectedExercise.id]
-                          const stepList =
-                            data?.steps ||
-                            (Array.isArray(data)
-                              ? data.map((t, i) => ({ label: `Step ${i + 1}`, text: t }))
-                              : [
-                                  {
-                                    label: 'Step 1: Stance',
-                                    text: 'Position body into starting athletic alignment.',
-                                  },
-                                  {
-                                    label: 'Step 2: Execution',
-                                    text: 'Perform the movement in a controlled fashion.',
-                                  },
-                                  { label: 'Step 3: Tension', text: 'Pause at peak contraction.' },
-                                  {
-                                    label: 'Step 4: Return',
-                                    text: 'Return to starting stance smoothly.',
-                                  },
-                                ])
-                          return (
-                            <div
-                              style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}
-                            >
-                              {stepList.map((st, idx) => (
-                                <div
-                                  key={idx}
-                                  style={{
-                                    background: 'rgba(244,255,248,0.025)',
-                                    border: '1px solid var(--border)',
-                                    borderRadius: 10,
-                                    padding: '0.65rem 0.85rem',
-                                    display: 'flex',
-                                    gap: '0.75rem',
-                                    alignItems: 'flex-start',
-                                  }}
-                                >
-                                  <span
-                                    style={{
-                                      fontSize: 'var(--size-label)',
-                                      fontWeight: 800,
-                                      color: '#000',
-                                      background: 'var(--accent)',
-                                      borderRadius: 6,
-                                      padding: '0.2rem 0.5rem',
-                                      whiteSpace: 'nowrap',
-                                      textTransform: 'uppercase',
-                                    }}
-                                  >
-                                    {st.label || `Step ${idx + 1}`}
-                                  </span>
-                                  <span
-                                    style={{
-                                      fontSize: 'var(--size-small)',
-                                      color: 'var(--text2)',
-                                      lineHeight: 1.45,
-                                    }}
-                                  >
-                                    {st.text || st}
-                                  </span>
-                                </div>
-                              ))}
-
-                              {data?.tip && (
-                                <div
-                                  style={{
-                                    background: 'rgba(36,123,160, 0.08)',
-                                    border: '1px solid rgba(36,123,160, 0.25)',
-                                    borderRadius: 8,
-                                    padding: '0.55rem 0.85rem',
-                                    fontSize: 'var(--size-label)',
-                                    color: '#82b7ca',
-                                    marginTop: '0.25rem',
-                                  }}
-                                >
-                                  <strong
-                                    style={{ textTransform: 'uppercase', letterSpacing: '0.05em' }}
-                                  >
-                                    💡 Form Tip:{' '}
-                                  </strong>
-                                  {data.tip}
-                                </div>
-                              )}
-
-                              {data?.breath && (
-                                <div
-                                  style={{
-                                    background: 'rgba(36,123,160, 0.08)',
-                                    border: '1px solid rgba(36,123,160, 0.25)',
-                                    borderRadius: 8,
-                                    padding: '0.55rem 0.85rem',
-                                    fontSize: 'var(--size-label)',
-                                    color: '#82b7ca',
-                                  }}
-                                >
-                                  <strong
-                                    style={{ textTransform: 'uppercase', letterSpacing: '0.05em' }}
-                                  >
-                                    🫁 Breathing Rule:{' '}
-                                  </strong>
-                                  {data.breath}
-                                </div>
-                              )}
-                            </div>
-                          )
-                        })()}
-                      </div>
-
-                      {/* AI Insight */}
-                      {selectedExercise.aiInsight && (
-                        <div
-                          style={{
-                            background: 'rgba(208,0,0,0.06)',
-                            border: '1px solid rgba(208,0,0,0.20)',
-                            borderRadius: 10,
-                            padding: '0.85rem 1rem',
-                            fontSize: 'var(--size-small)',
-                            color: 'var(--text2)',
-                            marginBottom: '1.25rem',
-                          }}
-                        >
-                          <span style={{ color: 'var(--accent)', fontWeight: 700 }}>
-                            ⚡ AI Personalization Note:{' '}
-                          </span>
-                          {selectedExercise.aiInsight}
-                        </div>
-                      )}
-
-                      {/* ── Start AI Training button ── */}
-                      {POSTURE_EXERCISE_NAMES[selectedExercise.id] && (
-                        <button
-                          aria-label={`Start AI Training for ${selectedExercise.name}`}
-                          onClick={() => setAiMode(true)}
-                          style={{
-                            width: '100%',
-                            padding: '0.75rem 1rem',
-                            borderRadius: 10,
-                            background:
-                              'linear-gradient(135deg, rgba(208,0,0,0.18) 0%, rgba(208,0,0,0.08) 100%)',
-                            border: '1.5px solid var(--accent)',
-                            color: 'var(--accent)',
-                            fontWeight: 800,
-                            fontSize: 'var(--size-control)',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            gap: '0.5rem',
-                            cursor: 'pointer',
-                            letterSpacing: '0.04em',
-                            transition: 'all 0.2s ease',
-                            textTransform: 'uppercase',
-                          }}
-                          onMouseEnter={(e) => {
-                            e.currentTarget.style.background = 'rgba(208,0,0,0.25)'
-                            e.currentTarget.style.transform = 'translateY(-1px)'
-                          }}
-                          onMouseLeave={(e) => {
-                            e.currentTarget.style.background =
-                              'linear-gradient(135deg, rgba(208,0,0,0.18) 0%, rgba(208,0,0,0.08) 100%)'
-                            e.currentTarget.style.transform = 'translateY(0)'
-                          }}
-                        >
-                          <Brain size={16} />
-                          Start AI Training
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                </>
+                <ExerciseGuide
+                  exercise={selectedExercise}
+                  video={EXERCISE_VIDEOS[selectedExercise.id]}
+                  instructions={EXERCISE_INSTRUCTIONS[selectedExercise.id]}
+                  onExpand={setFullscreenVideoUrl}
+                  onStart={
+                    POSTURE_EXERCISE_NAMES[selectedExercise.id] ? () => setAiMode(true) : null
+                  }
+                />
               )}
             </Motion.div>
           </div>
