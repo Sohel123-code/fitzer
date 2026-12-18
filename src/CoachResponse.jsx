@@ -11,9 +11,48 @@ function inline(text) {
     )
 }
 
+// Preserve column labels and quantities if a reply still contains a table.
+function conversationLines(text) {
+  const lines = text
+    .replace(/&lt;br\s*\/?&gt;/gi, '<br>')
+    .replace(/<\/(?:p|li|div|tr)>/gi, '\n')
+    .replace(/<\/(?:td|th)>/gi, '|')
+    .replace(/<br\s*\/?>/gi, '\u2028')
+    .replace(/<\/?[a-z][\w-]*(?:\s[^>]*)?\/?>/gi, '')
+    .replace(/[0-9#*]\uFE0F?\u20E3\s*/gu, '')
+    .replace(/^[ \t]*```.*$/gm, '')
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g, '$1 ($2)')
+    .replace(/`/g, '')
+    .split(/\r?\n/)
+
+  let headers = []
+  const cells = (line) =>
+    line
+      .trim()
+      .replace(/^\||\|$/g, '')
+      .split('|')
+      .map((s) => s.trim().replace(/\u2028\s*/g, ', '))
+  return lines.flatMap((line, index) => {
+    if (!line.includes('|')) {
+      headers = []
+      return line.split('\u2028')
+    }
+    if (/^[|:\s-]+$/.test(line)) return []
+    const next = lines[index + 1] || ''
+    if (next.includes('|') && /^[|:\s-]+$/.test(next)) {
+      headers = cells(line)
+      return []
+    }
+    return cells(line)
+      .map((value, i) => (i && headers[i] && value ? `${headers[i]}: ${value}` : value))
+      .filter(Boolean)
+      .join(' · ')
+  })
+}
+
 export default function CoachResponse({ text }) {
   const blocks = []
-  for (const raw of text.split(/\r?\n/)) {
+  for (const raw of conversationLines(text)) {
     const line = raw.trim().replace(/^>\s*/, '')
     if (!line || /^[-_*#\s]+$/.test(line)) continue
 

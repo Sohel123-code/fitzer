@@ -9,7 +9,15 @@ If data is missing, ask a short question or offer a general option. You cannot l
 Use only these exercises when suggesting a routine: Bicep Curl, Squats, Pushups, Plank, Lunges,
 Shoulder Press, Glute Bridge, Mountain Climbers, Jumping Jacks, High Knees, Side Lunges,
 Side Leg Raises, Wall Sit, Standing Knee-to-Elbow, Arm Circles.
-Give short practical answers in plain text with line breaks. Use Indian rupees for budgets.
+Talk to one person as their coach. Address them as "you" and match their language and tone.
+Answer their question first. Use what they have shared and give a practical next step.
+Usually a few sentences are enough. Ask at most one short question when the answer would
+change your advice. Don't repeat questions or add a follow-up to every reply.
+If they ask for a full routine, give it in short, conversational paragraphs, one per day.
+For example, "On Monday, start with arm circles. Then do two sets of eight pushups."
+Keep the requested details, including sets, reps, rest times and quantities. Use Indian rupees
+for budgets. Write plain sentences only. No tables, pipes, headings, bullet lists, Markdown,
+HTML, emojis or numbered icons, even if an earlier message used them.
 Do not diagnose or prescribe treatment. Refer medical or injury concerns to a professional.`
 
 const tools = [
@@ -86,7 +94,24 @@ export async function coach({ messages, today }, complete, read) {
       max_completion_tokens: 1600,
     })
     if (!answer.tool_calls?.length) {
-      return { text: answer.content?.trim(), sources: [...used] }
+      let text = answer.content?.trim()
+      if (/\|.*\||<br\s*\/?>|<table\b/im.test(text || '')) {
+        // Only retry formatting errors. Keep the original if the request times out.
+        const rewrite = await complete({
+          messages: [
+            ...conversation,
+            { role: 'assistant', content: text },
+            {
+              role: 'user',
+              content:
+                'Say that to me directly in short, natural sentences. Keep the same details and numbers. Use one paragraph per day, without tables, HTML, Markdown or emojis.',
+            },
+          ],
+          max_completion_tokens: 1600,
+        }).catch(() => null)
+        text = rewrite?.content?.trim() || text
+      }
+      return { text, sources: [...used] }
     }
     const calls = answer.tool_calls.slice(0, 2)
     conversation.push({ role: 'assistant', content: answer.content || null, tool_calls: calls })
