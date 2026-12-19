@@ -2,7 +2,21 @@ import React from 'react'
 import { motion as Motion } from 'framer-motion'
 import { useBMI } from './useBMI'
 import { requestAI } from './lib/requestAI'
-import { User, Target, IndianRupee, Salad, Zap, ShoppingBasket, Clock } from 'lucide-react'
+import {
+  User,
+  Target,
+  IndianRupee,
+  Salad,
+  Zap,
+  ShoppingBasket,
+  Clock,
+  ArrowLeft,
+  ArrowRight,
+  Dumbbell,
+  TrendingUp,
+} from 'lucide-react'
+import { dailyMenu, foodNames, kitchenMeasures, plans, schedules } from './dietPlans'
+import MealReminders from './MealReminders'
 import { CinematicLayout, AiFab, Kicker } from './CinematicLayout'
 import './diet.css'
 
@@ -29,10 +43,15 @@ function groupPlan(lines) {
     if (/^(personal profile|meal plan|cost summary|shopping list):?$/i.test(line)) {
       section = line.replace(/:$/, '').toLowerCase()
     } else if (section === 'shopping list') {
-      shopping.push(...line.split(/,\s*/).filter(Boolean))
+      shopping.push(
+        ...line
+          .split(/,\s*/)
+          .filter(Boolean)
+          .map((item) => foodNames(item)),
+      )
     } else if (section === 'meal plan') {
       const [name, ...description] = line.split(':')
-      meals.push({ name, description: description.join(':').trim() })
+      meals.push({ name, description: foodNames(kitchenMeasures(description.join(':').trim())) })
     } else if (section === 'personal profile' || section === 'cost summary') {
       for (const field of line.split(/\s*\|\s*/)) {
         const [label, ...rest] = field.split(':')
@@ -132,23 +151,187 @@ function DietSummary({ lines }) {
   )
 }
 
+const planIcons = {
+  balanced: Salad,
+  'weight-loss': Target,
+  'weight-gain': TrendingUp,
+  muscle: Dumbbell,
+}
+
+function PlanShelf() {
+  return (
+    <section className="plan-shelf" aria-label="Daily meal plans">
+      {plans.map((plan) => (
+        <a className="plan-tile" key={plan.id} href={`/diet.html?plan=${plan.id}`}>
+          <div>
+            {React.createElement(planIcons[plan.id], { size: 24, 'aria-hidden': true })}
+            {plan.id === 'weight-loss' && <span className="plan-tag">Featured</span>}
+          </div>
+          <h2>{plan.name}</h2>
+          <p>{foodNames(plan.summary)}</p>
+          <span>
+            View day plan <ArrowRight size={16} aria-hidden="true" />
+          </span>
+        </a>
+      ))}
+    </section>
+  )
+}
+
+function DayPlan({ plan }) {
+  const [type, setType] = React.useState('vegetarian')
+  const menu = dailyMenu(plan.id, type)
+  const meals = menu.slice(0, -1)
+  const total = (field) => meals.reduce((sum, item) => sum + item[field], 0)
+
+  React.useEffect(() => {
+    document.title = `${plan.name} | Fitzer diet plans`
+  }, [plan])
+
+  return (
+    <article className="day-menu">
+      <a className="plan-back" href="/diet.html">
+        <ArrowLeft size={16} aria-hidden="true" /> All diet plans
+      </a>
+      <header className="member-intro">
+        <Kicker num="02" label="One-day menu" />
+        <h1 className="cn-h1">{plan.name}</h1>
+        <p>{plan.advice}</p>
+        <div className="member-art" aria-hidden="true">
+          {React.createElement(planIcons[plan.id], { strokeWidth: 1.35 })}
+        </div>
+      </header>
+      <div className="day-controls">
+        <div className="day-options" role="group" aria-label="Food preference">
+          {[
+            ['vegetarian', 'Vegetarian'],
+            ['vegan', 'Vegan'],
+            ['mixed', 'Non-veg'],
+          ].map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={type === value}
+              onClick={() => setType(value)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <div className="day-energy" aria-live="polite" aria-atomic="true">
+          <strong>{total('kcal')} kcal</strong>
+          <strong>{total('protein')} g protein</strong>
+          <small>Estimated day total, excluding bedtime</small>
+        </div>
+      </div>
+      <p className="day-context">
+        Sample portions for adults. Adjust times and amounts to your needs. Each small roti
+        (whole-wheat flatbread) uses about 30 g (1.1 oz) of atta (whole-wheat flour), without ghee
+        (clarified butter). US measurements are approximate.
+      </p>
+      {type === 'vegan' && (
+        <p className="day-context">
+          For a regular vegan diet, include a reliable source of vitamin B12 and plan for calcium.
+          See the{' '}
+          <a href="https://www.nhs.uk/live-well/eat-well/how-to-eat-a-balanced-diet/the-vegan-diet/">
+            NHS vegan guide
+          </a>
+          .
+        </p>
+      )}
+      <MealReminders />
+      <ol className="day-timeline">
+        {menu.map((item, index) => (
+          <li key={schedules[index][1]}>
+            <div className="day-time">
+              <strong>{schedules[index][0]}</strong>
+              <span>{schedules[index][1]}</span>
+            </div>
+            <section className="day-meal">
+              <header>
+                <h2>{item.title}</h2>
+                {index === meals.length && <span className="plan-tag">Optional</span>}
+                <span>
+                  {item.kcal} kcal · {item.protein} g protein
+                </span>
+              </header>
+              <p className="day-portions">{item.ingredients.join('  ·  ')}</p>
+              <p>{item.prep}</p>
+            </section>
+          </li>
+        ))}
+      </ol>
+      <aside className="day-notes">
+        <h2>Making this plan work for you</h2>
+        <p>
+          Choose seasonal fruit and vegetables. Buy pulses (dried beans, peas and lentils) and cook
+          them thoroughly. Use iodised salt sparingly. Check ingredients for allergens.
+        </p>
+        <p>
+          These estimates vary with brands, produce, portions and cooking oil. This menu is a
+          starting point for one day. If you’re under 18, pregnant, breastfeeding, managing a
+          medical condition or have a history of disordered eating, seek individual advice from a
+          qualified dietitian before changing your diet.
+        </p>
+        <p>
+          If roti is hard to find, try a whole-wheat tortilla. Use canned kidney beans for rajma or
+          canned chickpeas for chana. Drain and rinse them first. For poha, try rolled oats cooked
+          according to the packet. Swaps may change the nutrition estimates.
+        </p>
+        <nav aria-label="Nutrition references">
+          <a href={plan.source[1]}>{plan.source[0]}</a>
+          <a href="https://www.who.int/news-room/fact-sheets/detail/healthy-diet">
+            WHO healthy eating
+          </a>
+          <a href="https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/nutrient-data/nutrient-value-some-common-foods-2008.html">
+            Food composition reference
+          </a>
+        </nav>
+      </aside>
+      <a className="plan-back" href="/diet.html">
+        <ArrowLeft size={16} aria-hidden="true" /> All diet plans
+      </a>
+    </article>
+  )
+}
+
 export default function Diet() {
+  const id = new URLSearchParams(window.location.search).get('plan')
+  const selected = plans.find((plan) => plan.id === id)
+  if (selected) {
+    return (
+      <CinematicLayout fab={<AiFab />}>
+        <div className="cn-content-wide">
+          <DayPlan plan={selected} />
+        </div>
+      </CinematicLayout>
+    )
+  }
+
   return (
     <CinematicLayout fab={<AiFab />}>
       <div className="cn-content-wide">
         <header className="member-intro">
           <Kicker num="02" label="Diet Plans" />
           <h1 className="cn-h1">
-            Budget-Friendly <span>Diet Plan</span>
+            Choose your <span>diet plan</span>
           </h1>
           <p>
-            Personalized meal plans engineered around your budget, caloric needs, and nutritional
-            targets.
+            Pick a goal for a full day of meals, or{' '}
+            <a className="plan-skip" href="#personal-plan">
+              build a plan around your budget
+            </a>
+            .
           </p>
           <div className="member-art" aria-hidden="true">
             <Salad strokeWidth={1.35} />
           </div>
         </header>
+        <PlanShelf />
+        <MealReminders />
+        <h2 className="personal-title" id="personal-plan">
+          Personalized budget plan
+        </h2>
         <div className="plan-layout">
           <UserSpecsForm />
           <BudgetDietModule />
@@ -182,8 +365,9 @@ function UserSpecsForm() {
           <input
             type="number"
             className="cn-input"
-            value={bmiData.age}
-            onChange={(e) => handleInputChange('age', parseInt(e.target.value) || 25)}
+            inputMode="numeric"
+            value={bmiData.age || ''}
+            onChange={(e) => handleInputChange('age', Number(e.target.value))}
             min="16"
             max="100"
           />
@@ -205,10 +389,9 @@ function UserSpecsForm() {
           <input
             type="number"
             className="cn-input"
-            value={bmiData.bodyFatPercentage}
-            onChange={(e) =>
-              handleInputChange('bodyFatPercentage', parseFloat(e.target.value) || 15)
-            }
+            inputMode="decimal"
+            value={bmiData.bodyFatPercentage || ''}
+            onChange={(e) => handleInputChange('bodyFatPercentage', Number(e.target.value))}
             min="5"
             max="50"
             step="0.1"
@@ -219,8 +402,9 @@ function UserSpecsForm() {
           <input
             type="number"
             className="cn-input"
-            value={bmiData.sleepHours}
-            onChange={(e) => handleInputChange('sleepHours', parseFloat(e.target.value) || 8)}
+            inputMode="decimal"
+            value={bmiData.sleepHours || ''}
+            onChange={(e) => handleInputChange('sleepHours', Number(e.target.value))}
             min="4"
             max="12"
             step="0.5"
@@ -315,53 +499,53 @@ function BudgetDietModule() {
   const generateBudgetMealPlans = (budget, calories, protein, goal, dietType) => {
     const veganMeals = {
       low: {
-        breakfast: 'Oatmeal (1 cup) + Banana + 2 tbsp peanut butter + 1 cup almond milk',
-        snack1: 'Mixed nuts (1/4 cup) + Apple',
-        lunch: 'Brown rice (1 cup) + Black beans (1/2 cup) + Mixed vegetables + Olive oil',
-        snack2: 'Coconut yogurt (1 cup) + Berries',
-        dinner: 'Tofu curry (4oz) + Sweet potato + Broccoli + Garlic',
+        breakfast: '1 bowl of vegetable poha with 2 tbsp peanuts',
+        snack1: '1 banana and 30 g roasted chana',
+        lunch: '1 cup rice, 1 cup dal and 1 cup seasonal sabzi',
+        snack2: '1 guava and a handful of peanuts',
+        dinner: '2 rotis, 1 cup soya chunk curry and cucumber salad',
         total: '₹180',
       },
       medium: {
-        breakfast: 'Whole grain toast + Avocado + 2 tbsp tahini + Spinach',
-        snack1: 'Protein smoothie (plant protein + banana + spinach + almond milk)',
-        lunch: 'Quinoa salad + Chickpeas + Mixed vegetables + Olive oil',
-        snack2: 'Mixed nuts (1/4 cup) + Dried fruit',
-        dinner: 'Lentil curry + Brown rice + Asparagus + Lemon',
+        breakfast: '2 besan chillas with tomato chutney',
+        snack1: '1 cup papaya and 30 g roasted chana',
+        lunch: '1 cup rajma, 1 cup rice and cucumber salad',
+        snack2: '1 banana and 2 tbsp peanuts',
+        dinner: '2 rotis, 1 cup dal and 1 cup spinach sabzi',
         total: '₹320',
       },
       high: {
-        breakfast: 'Acai bowl + Granola + Fresh berries + Chia seeds + Almond milk',
-        snack1: 'Protein bar + Fresh fruit + Almond butter',
-        lunch: 'Tempeh stir-fry + Quinoa + Roasted vegetables + Avocado',
-        snack2: 'Coconut yogurt parfait + Nuts + Honey',
-        dinner: 'Mushroom steak + Sweet potato + Green beans + Herbs',
+        breakfast: '1 bowl of oats cooked in water with a banana and 2 tbsp peanuts',
+        snack1: '1 orange and 30 g roasted chana',
+        lunch: '2 rotis, 1 cup chole and 1 cup carrot and bean sabzi',
+        snack2: '1 bowl of potato and cucumber chaat with lemon',
+        dinner: '1 cup rice, 1 cup soya chunk masala and steamed vegetables',
         total: '₹550',
       },
     }
     const nonVeganMeals = {
       low: {
-        breakfast: 'Oatmeal (1 cup) + Banana + 2 tbsp peanut butter + 1 cup milk',
-        snack1: 'Hard-boiled eggs (2) + Apple',
-        lunch: 'Brown rice (1 cup) + Black beans (1/2 cup) + Mixed vegetables + Olive oil',
-        snack2: 'Greek yogurt (1 cup) + Berries',
-        dinner: 'Chicken thigh (4oz) + Sweet potato + Broccoli + Garlic',
+        breakfast: '1 bowl of vegetable poha and 1 boiled egg',
+        snack1: '1 banana and 30 g roasted chana',
+        lunch: '1 cup rice, 1 cup dal and a cucumber salad',
+        snack2: '1 cup plain curd and 1 guava',
+        dinner: '2 rotis, 100 g cooked chicken and 1 cup seasonal sabzi',
         total: '₹200',
       },
       medium: {
-        breakfast: 'Whole grain toast + Avocado + 2 eggs + Spinach',
-        snack1: 'Protein smoothie (whey + banana + spinach + milk)',
-        lunch: 'Quinoa salad + Grilled chicken breast + Mixed vegetables + Olive oil',
-        snack2: 'Mixed nuts (1/4 cup) + Dried fruit',
-        dinner: 'Salmon fillet (4oz) + Brown rice + Asparagus + Lemon',
+        breakfast: '2 boiled eggs, 2 small rotis and spinach sabzi',
+        snack1: '1 cup papaya and 2 tbsp peanuts',
+        lunch: '1 cup rice, 1 cup rajma and cucumber salad',
+        snack2: '1 glass of milk and 1 banana',
+        dinner: '100 g cooked chicken, 2 rotis and 1 cup mixed vegetables',
         total: '₹380',
       },
       high: {
-        breakfast: 'Acai bowl + Granola + Fresh berries + Chia seeds + Almond milk',
-        snack1: 'Protein bar + Fresh fruit + Almond butter',
-        lunch: 'Grilled salmon + Quinoa + Roasted vegetables + Avocado',
-        snack2: 'Greek yogurt parfait + Nuts + Honey',
-        dinner: 'Lean beef steak + Sweet potato + Green beans + Herbs',
+        breakfast: '1 bowl of oats with milk, banana and 2 tbsp peanuts',
+        snack1: '1 orange and 2 boiled eggs',
+        lunch: '120 g cooked chicken, 1 cup rice and carrot and bean sabzi',
+        snack2: '1 cup plain curd with chopped guava',
+        dinner: '2 rotis, 1 cup dal and 1 cup paneer bhurji',
         total: '₹650',
       },
     }
@@ -370,18 +554,18 @@ function BudgetDietModule() {
 
   const generateShoppingList = (mealPlan, dietType) => {
     const veganItems = [
-      'Oatmeal, Rice, Quinoa, Lentils',
-      'Tofu, Chickpeas, Black beans, Coconut yogurt',
-      'Bananas, Apples, Berries, Avocado',
-      'Vegetables (frozen for budget), Mixed nuts',
-      'Peanut butter, Olive oil, Tahini',
+      'Rice, atta, oats, poha, besan',
+      'Dal, chickpeas, rajma, soya chunks',
+      'Bananas, guava, papaya, oranges',
+      'Seasonal vegetables, cucumber, tomato, potatoes',
+      'Roasted chana, peanuts, cooking oil, lemon',
     ]
     const nonVeganItems = [
-      'Oatmeal, Rice, Quinoa',
-      'Chicken, Eggs, Greek yogurt, Salmon',
-      'Bananas, Apples, Berries, Avocado',
-      'Vegetables (frozen for budget), Mixed nuts',
-      'Peanut butter, Olive oil, Whey protein',
+      'Oats, poha, rice, atta',
+      'Chicken, eggs, curd, milk, paneer',
+      'Bananas, guava, papaya, oranges',
+      'Seasonal vegetables, cucumber, tomato',
+      'Dal, rajma, peanuts, roasted chana, cooking oil',
     ]
     return (dietType === 'vegan' ? veganItems : nonVeganItems).join(', ')
   }
@@ -389,8 +573,8 @@ function BudgetDietModule() {
   const getBudgetTip = (budget) => {
     const tips = {
       low: 'Shop at local markets, buy seasonal vegetables, and use lentils as primary protein source.',
-      medium: 'Buy grains in bulk, shop at wholesale markets, and consider local dairy products.',
-      high: 'Invest in organic produce, quality proteins, and premium nuts for maximum nutrition.',
+      medium: 'Buy staples in bulk and pick vegetables that are in season.',
+      high: 'Keep extra funds for a wider variety of fresh produce and protein foods.',
     }
     return tips[budget]
   }

@@ -67,6 +67,9 @@ Use these question IDs in order: gender_age, primary_goal, exercise_capability, 
     return null
   const prompt = `You are an expert sports nutritionist specializing in affordable, Indian-market fitness meal plans.
 Generate a structured, personalized budget diet plan for a user with the following profile:
+Use common groceries. Pair each Indian food name with a short English equivalent in parentheses,
+including in the shopping list, e.g. rajma (kidney beans). Use grams or ml for portions.
+Keep English labels free of commas. Respect the diet preference in all suggested alternatives.
 - Age: ${bmiData.age}
 - Gender: ${bmiData.gender}
 - Goal: ${bmiData.fitnessGoal.replace('_', ' ')}

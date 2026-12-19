@@ -97,6 +97,7 @@ export default function AssistantWeb() {
               <input
                 className="cn-input"
                 type="number"
+                inputMode="decimal"
                 step="0.01"
                 placeholder="e.g. 1.75"
                 value={height}
@@ -108,6 +109,7 @@ export default function AssistantWeb() {
               <input
                 className="cn-input"
                 type="number"
+                inputMode="decimal"
                 step="0.1"
                 placeholder="e.g. 68"
                 value={weight}

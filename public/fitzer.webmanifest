@@ -1,0 +1,11 @@
+{
+  "id": "/",
+  "name": "Fitzer",
+  "short_name": "Fitzer",
+  "start_url": "/diet.html",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#6d011a",
+  "icons": [{ "src": "/fitzer.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

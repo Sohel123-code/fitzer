@@ -72,8 +72,9 @@ function UserSpecsForm() {
           <input
             type="number"
             className="cn-input"
-            value={bmiData.age}
-            onChange={(e) => handleInputChange('age', parseInt(e.target.value) || 25)}
+            inputMode="numeric"
+            value={bmiData.age || ''}
+            onChange={(e) => handleInputChange('age', Number(e.target.value))}
             min="16"
             max="100"
           />
@@ -95,10 +96,9 @@ function UserSpecsForm() {
           <input
             type="number"
             className="cn-input"
-            value={bmiData.bodyFatPercentage}
-            onChange={(e) =>
-              handleInputChange('bodyFatPercentage', parseFloat(e.target.value) || 15)
-            }
+            inputMode="decimal"
+            value={bmiData.bodyFatPercentage || ''}
+            onChange={(e) => handleInputChange('bodyFatPercentage', Number(e.target.value))}
             min="5"
             max="50"
             step="0.1"
@@ -109,8 +109,9 @@ function UserSpecsForm() {
           <input
             type="number"
             className="cn-input"
-            value={bmiData.sleepHours}
-            onChange={(e) => handleInputChange('sleepHours', parseFloat(e.target.value) || 8)}
+            inputMode="decimal"
+            value={bmiData.sleepHours || ''}
+            onChange={(e) => handleInputChange('sleepHours', Number(e.target.value))}
             min="4"
             max="12"
             step="0.5"
@@ -1433,8 +1434,9 @@ function Calculator() {
                   className="cn-input"
                   min={1}
                   max={120}
+                  inputMode="numeric"
                   value={age}
-                  onChange={(e) => setAge(Number(e.target.value))}
+                  onChange={(e) => setAge(e.target.value === '' ? '' : Number(e.target.value))}
                   placeholder="age"
                 />
               </div>
@@ -1445,8 +1447,10 @@ function Calculator() {
                   className="cn-input"
                   min={50}
                   max={260}
+                  inputMode="decimal"
+                  step="any"
                   value={heightCm}
-                  onChange={(e) => setHeightCm(Number(e.target.value))}
+                  onChange={(e) => setHeightCm(e.target.value === '' ? '' : Number(e.target.value))}
                   placeholder="height"
                 />
               </div>
@@ -1457,8 +1461,10 @@ function Calculator() {
                   className="cn-input"
                   min={10}
                   max={400}
+                  inputMode="decimal"
+                  step="any"
                   value={weightKg}
-                  onChange={(e) => setWeightKg(Number(e.target.value))}
+                  onChange={(e) => setWeightKg(e.target.value === '' ? '' : Number(e.target.value))}
                   placeholder="weight"
                 />
               </div>
