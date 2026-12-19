@@ -3,7 +3,8 @@ self.addEventListener('push', (event) => {
   event.waitUntil(
     self.registration.showNotification('Fitzer · Meal reminder', {
       body,
-      icon: '/fitzer.svg',
+      icon: '/fitzer-notification.png',
+      badge: '/fitzer-badge.png',
       tag: 'fitzer-' + meal,
     }),
   )
