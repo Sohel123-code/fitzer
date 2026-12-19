@@ -3,7 +3,13 @@ import { ScanLine, Video } from 'lucide-react'
 import { CinematicLayout } from './CinematicLayout'
 import { useAuth } from './useAuth'
 import { recordWorkoutDay } from './lib/workoutActivity'
-import { createTracker, loadTracker, recommendExercise, speak } from './services/poseTracker'
+import {
+  createTracker,
+  greet,
+  loadTracker,
+  recommendExercise,
+  stopCoach,
+} from './services/poseTracker'
 import './assistant.css'
 
 export default function AssistantWeb() {
@@ -18,12 +24,14 @@ export default function AssistantWeb() {
   const [status, setStatus] = useState('Idle')
   const [count, setCount] = useState(0)
   const [correct, setCorrect] = useState(null)
+  const [cue, setCue] = useState('')
   const running = status === 'Starting...' || status === 'Running'
   const bmi = Number(height) > 0 ? Number(weight) / Number(height) ** 2 : 0
 
   function release() {
     const pending = session.current
     session.current = null
+    if (pending) stopCoach()
     pending?.tracker?.stop().catch(console.error)
   }
 
@@ -43,7 +51,8 @@ export default function AssistantWeb() {
     setCorrect(null)
     setCurrent(exercise)
     setStatus('Starting...')
-    speak(`Starting ${exercise}. Get ready!`)
+    setCue('')
+    greet(user?.name, exercise)
     try {
       await loadTracker()
       if (session.current !== pending) return
@@ -52,6 +61,12 @@ export default function AssistantWeb() {
         canvas: canvas.current,
         exercise,
         onPosture: setCorrect,
+        onCue: setCue,
+        onError: () => {
+          if (session.current !== pending) return
+          release()
+          setStatus('Tracking paused. Press Start to retry.')
+        },
         onRep: (reps) => {
           setCount(reps)
           if (reps > 0) recordWorkoutDay(user?.id)
@@ -64,14 +79,12 @@ export default function AssistantWeb() {
       console.error(error)
       release()
       setStatus('Camera error — allow camera and reload.')
-      speak('Could not open camera. Please allow camera access.')
     }
   }
 
   function stop() {
     release()
     setStatus('Stopped')
-    speak('Workout complete. Good job!')
   }
 
   return (
@@ -137,7 +150,7 @@ export default function AssistantWeb() {
                 Stop
               </button>
             </div>
-            <p role="status">Status: {status}</p>
+            <p role="status">Status: {running && cue ? cue : status}</p>
             <p>Recommended: {current ? recommendExercise(bmi).join(', ') : '—'}</p>
           </section>
           <div className="cn-card camera-session">

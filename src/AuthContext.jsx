@@ -152,6 +152,12 @@ export function AuthProvider({ children }) {
     return data
   }
 
+  const updateName = async (name) => {
+    const { supabase } = await loadClient()
+    const { error } = await supabase.auth.updateUser({ data: { full_name: name, name } })
+    if (error) throw error
+  }
+
   const signOut = async () => {
     setSigningOut(true)
     try {
@@ -175,6 +181,7 @@ export function AuthProvider({ children }) {
         signIn,
         signUp,
         signInWithGoogle,
+        updateName,
         signOut,
       }}
     >

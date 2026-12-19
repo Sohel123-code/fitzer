@@ -2,6 +2,7 @@ import React from 'react'
 import { motion as Motion, AnimatePresence } from 'framer-motion'
 import {
   LogOut,
+  Pencil,
   AlertTriangle,
   X,
   Loader2,
@@ -281,6 +282,81 @@ function preferenceLabel(value) {
     .join(', ')
 }
 
+function ProfileName({ name }) {
+  const { updateName } = useAuth()
+  const [draft, setDraft] = React.useState(null)
+  const [saving, setSaving] = React.useState(false)
+  const [error, setError] = React.useState('')
+
+  function cancel() {
+    if (saving) return
+    setDraft(null)
+    setError('')
+  }
+
+  async function save(event) {
+    event.preventDefault()
+    const next = draft.trim()
+    if (saving || !next || next === name) return
+    setSaving(true)
+    setError('')
+    try {
+      await updateName(next)
+      setDraft(null)
+    } catch {
+      setError('Could not save your name. Please try again.')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  if (draft === null) {
+    return (
+      <div className="profile-name">
+        <h2 className="cn-h2">{name}</h2>
+        <button
+          type="button"
+          className="cn-btn-ghost"
+          aria-label="Edit name"
+          onClick={() => setDraft(name)}
+        >
+          <Pencil size={14} /> Edit
+        </button>
+      </div>
+    )
+  }
+
+  return (
+    <form
+      className="profile-name"
+      onSubmit={save}
+      onKeyDown={(event) => {
+        if (event.key === 'Escape') cancel()
+      }}
+    >
+      <input
+        autoFocus
+        aria-label="Display name"
+        autoComplete="name"
+        value={draft}
+        onChange={(event) => setDraft(event.target.value)}
+        disabled={saving}
+        required
+      />
+      <button
+        className="cn-btn-ghost profile-name-save"
+        disabled={saving || !draft.trim() || draft.trim() === name}
+      >
+        {saving ? 'Saving…' : 'Save'}
+      </button>
+      <button type="button" className="cn-btn-ghost" disabled={saving} onClick={cancel}>
+        Cancel
+      </button>
+      {error && <p role="alert">{error}</p>}
+    </form>
+  )
+}
+
 export default function Profile() {
   const [showMotivate, setShowMotivate] = React.useState(false)
   const { user, signOut } = useAuth()
@@ -539,7 +615,7 @@ export default function Profile() {
               )}
             </div>
             <div className="profile-account">
-              <h2 className="cn-h2">{name}</h2>
+              <ProfileName key={user.id} name={name} />
               <span>{username}</span>
               <p>{user.email}</p>
             </div>

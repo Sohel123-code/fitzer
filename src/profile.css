@@ -95,6 +95,46 @@
   margin-bottom: 2px;
 }
 
+.profile-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.35rem;
+}
+
+.profile-name input {
+  flex: 1 1 12rem;
+  min-width: 0;
+  max-width: 100%;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--muted);
+  border-radius: 10px;
+  background: var(--canvas);
+  color: var(--ink);
+  font: 500 1rem var(--font-body);
+}
+
+.profile-name .cn-btn-ghost {
+  padding: 0.55rem 0.8rem;
+  font-size: var(--size-small);
+}
+
+.profile-name .profile-name-save {
+  background: var(--red);
+  color: white;
+}
+
+.profile-name button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.profile-name [role='alert'] {
+  width: 100%;
+  color: var(--ink);
+}
+
 .profile-summary .cn-grid-4 {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }

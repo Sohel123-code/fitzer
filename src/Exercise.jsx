@@ -19,6 +19,15 @@ import {
 import { useBMI } from './useBMI'
 import { useAuth } from './useAuth'
 import { recordWorkoutDay } from './lib/workoutActivity'
+import {
+  createCoach,
+  createLocalPose,
+  framingCue,
+  greet,
+  loadTracker,
+  localAssessment,
+  stopCoach,
+} from './services/poseTracker'
 import { CinematicLayout, AiFab, Kicker } from './CinematicLayout'
 import ExerciseGuide from './ExerciseGuide'
 
@@ -224,9 +233,10 @@ function Calculator() {
 
   // Stop everything and return to guide view.
   const stopAITraining = React.useCallback(() => {
-    // Stop interval
+    // Silence the coach immediately, before the modal finishes its exit animation.
+    stopCoach()
     if (frameTimerRef.current) {
-      clearInterval(frameTimerRef.current)
+      cancelAnimationFrame(frameTimerRef.current)
       frameTimerRef.current = null
     }
     // Stop webcam tracks
@@ -1830,7 +1840,12 @@ function Calculator() {
                   instructions={EXERCISE_INSTRUCTIONS[selectedExercise.id]}
                   onExpand={setFullscreenVideoUrl}
                   onStart={
-                    POSTURE_EXERCISE_NAMES[selectedExercise.id] ? () => setAiMode(true) : null
+                    POSTURE_EXERCISE_NAMES[selectedExercise.id]
+                      ? () => {
+                          greet(user?.name, selectedExercise.name)
+                          setAiMode(true)
+                        }
+                      : null
                   }
                 />
               )}
@@ -1959,7 +1974,7 @@ function AITrainingView({ exercise, backendName, streamRef, wsRef, frameTimerRef
   const captureRef = React.useRef(null) // hidden frame-capture canvas
 
   const [metrics, setMetrics] = React.useState({
-    correct_posture: false,
+    correct_posture: null,
     progress: 0,
     posture_score: 0,
     rep_count: 0,
@@ -1972,25 +1987,6 @@ function AITrainingView({ exercise, backendName, streamRef, wsRef, frameTimerRef
   React.useEffect(() => {
     backendNameRef.current = backendName
   }, [backendName])
-
-  // ── Voice feedback ───────────────────────────────────────────────────────
-  const lastSpokenRef = React.useRef('')
-  const lastSpokenAtRef = React.useRef(0)
-  const lastRepRef = React.useRef(-1)
-  const lastPostureRef = React.useRef(null) // null | true | false
-
-  function speakFeedback(text) {
-    if (!text || !window.speechSynthesis) return
-    const now = Date.now()
-    if (text === lastSpokenRef.current && now - lastSpokenAtRef.current < 4000) return
-    lastSpokenRef.current = text
-    lastSpokenAtRef.current = now
-    window.speechSynthesis.cancel()
-    const utt = new SpeechSynthesisUtterance(text)
-    utt.rate = 1.05
-    utt.volume = 1
-    window.speechSynthesis.speak(utt)
-  }
 
   // FIX: removed indices 0-10 (face landmarks — eyes/ears/nose/mouth).
   // Drawing the face was never intentional; it only became visible once
@@ -2050,7 +2046,7 @@ function AITrainingView({ exercise, backendName, streamRef, wsRef, frameTimerRef
     const H = canvas.height
     if (W === 0 || H === 0) return
 
-    const MIN_VIS = 0.25
+    const MIN_VIS = 0.55
     const lineColor = isCorrect ? '#ffffff' : '#a30d32'
     const dotColor = isCorrect ? '#ffffff' : '#a30d32'
     const glowColor = isCorrect ? 'rgba(163,13,50,0.45)' : 'rgba(109,1,26,0.45)'
@@ -2074,7 +2070,7 @@ function AITrainingView({ exercise, backendName, streamRef, wsRef, frameTimerRef
       ctx.lineWidth = 3.5
       ctx.strokeStyle = lineColor
       ctx.shadowColor = glowColor
-      ctx.shadowBlur = 8
+      ctx.shadowBlur = 3
 
       ctx.beginPath()
       ctx.moveTo(lmA.x * W, lmA.y * H)
@@ -2082,7 +2078,7 @@ function AITrainingView({ exercise, backendName, streamRef, wsRef, frameTimerRef
       ctx.stroke()
     }
 
-    ctx.shadowBlur = 10
+    ctx.shadowBlur = 4
     ctx.fillStyle = dotColor
     for (let i = 11; i < landmarks.length; i++) {
       const lm = landmarks[i]
@@ -2101,25 +2097,33 @@ function AITrainingView({ exercise, backendName, streamRef, wsRef, frameTimerRef
     ctx.restore()
   }
 
-  // ── Main effect — zero-backlog requestAnimationFrame loop ───────────────────
   React.useEffect(() => {
     let cancelled = false
-    let inFlight = false // true while a frame is in-flight to Python
-    let rafId = null // current requestAnimationFrame handle
-    let seqNum = 0 // monotonic frame sequence counter
-
-    speakFeedback(`Starting ${exercise.name}. Get ready!`)
+    let seqNum = 0
+    let retryTimer
+    let watchdog
+    let localPose
+    const coach = createCoach()
+    const video = videoRef.current
 
     async function start() {
       // ── 1. Acquire camera ─────────────────────────────────────────────────
       let stream
       try {
         stream = await navigator.mediaDevices.getUserMedia({
-          video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: 'user' },
+          video: {
+            width: { ideal: 960 },
+            height: { ideal: 540 },
+            frameRate: { ideal: 30 },
+            facingMode: 'user',
+          },
           audio: false,
         })
       } catch (err) {
-        if (!cancelled) setCamError('Camera unavailable: ' + err.message)
+        if (!cancelled) {
+          stopCoach()
+          setCamError('Camera unavailable: ' + err.message)
+        }
         return
       }
       if (cancelled) {
@@ -2131,7 +2135,12 @@ function AITrainingView({ exercise, backendName, streamRef, wsRef, frameTimerRef
       const vid = videoRef.current
       if (vid) {
         vid.srcObject = stream
-        vid.play().catch(() => {})
+        vid.play().catch((error) => {
+          if (!cancelled) {
+            stopCoach()
+            setCamError('Unable to start camera: ' + error.message)
+          }
+        })
 
         // Sync skeleton canvas buffer size to video's intrinsic dimensions
         const syncCanvasDims = () => {
@@ -2144,8 +2153,8 @@ function AITrainingView({ exercise, backendName, streamRef, wsRef, frameTimerRef
           }
         }
 
-        vid.addEventListener('loadedmetadata', syncCanvasDims)
-        vid.addEventListener('play', syncCanvasDims)
+        vid.onresize = syncCanvasDims
+        vid.onloadedmetadata = syncCanvasDims
         syncCanvasDims()
       }
 
@@ -2155,156 +2164,217 @@ function AITrainingView({ exercise, backendName, streamRef, wsRef, frameTimerRef
         (import.meta.env.DEV
           ? `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws/pose`
           : '')
-      let ws
-      try {
-        if (!WS_URL) throw new Error('Missing posture service URL')
-        ws = new WebSocket(WS_URL)
-      } catch {
-        if (!cancelled) {
-          setWsStatus('error')
-          setMetrics((m) => ({
-            ...m,
-            feedback: WS_URL
-              ? 'Posture AI backend is unavailable. Please check your connection and try again.'
-              : 'Live camera coaching is not configured for this deployment.',
-          }))
+      const cap = captureRef.current
+      const context = cap.getContext('2d')
+      let total = 0
+      let failures = 0
+      let lastFrame = -1
+      let lastCapture = 0
+      let lastReply = WS_URL ? performance.now() : -Infinity
+      let localBusy = false
+      let localFailed = false
+      let assess
+      let pending = new Map()
+      let encoding = false
+      let resetConnection
+
+      function showPose(points, correct, correction, added, data = {}) {
+        if (added > 0) {
+          total += added
+          recordWorkoutDay(user?.id)
         }
-        return
+        drawSkeleton(skeletonRef.current, points, correct)
+        coach({ correction, correct, reps: total })
+        setMetrics({
+          correct_posture: correct,
+          progress: data.progress ?? 0,
+          posture_score: data.posture_score ?? 0,
+          rep_count: total,
+          feedback:
+            correction ||
+            data.feedback ||
+            (correct ? 'Good form.' : 'In view. Reconnecting to Posture AI…'),
+        })
       }
-      wsRef.current = ws
 
-      ws.onopen = () => {
-        if (!cancelled) {
-          setWsStatus('open')
-          setMetrics((m) => ({ ...m, feedback: 'Camera ready \u2014 start your exercise.' }))
-        }
-      }
-
-      // ── 3. Handle responses — draw immediately, reset inFlight ────────────
-      ws.onmessage = (evt) => {
-        if (cancelled) return
-
-        // Reset the in-flight gate FIRST so RAF loop can immediately send next frame
-        inFlight = false
-
+      // Keep the camera running during cold starts. Only one source counts reps at a time.
+      async function trackLocally() {
+        localBusy = true
         try {
-          const data = JSON.parse(evt.data)
-          if (data.error) {
-            setMetrics((m) => ({ ...m, feedback: data.error }))
+          if (!localPose) {
+            await loadTracker()
+            if (cancelled || !assess) return
+            localPose = createLocalPose((points) => {
+              if (cancelled || !assess || document.hidden) return
+              const result = assess(points, vid.videoWidth, vid.videoHeight)
+              setWsStatus('local')
+              showPose(points, result.correct, result.correction, result.reps - localReps)
+              localReps = result.reps
+            })
+          }
+          await localPose.send({ image: vid })
+        } catch {
+          localFailed = true
+          if (!cancelled && assess) {
+            setWsStatus('error')
+            setMetrics((m) => ({
+              ...m,
+              feedback: WS_URL
+                ? 'Reconnecting to Posture AI…'
+                : 'Camera tracking unavailable. Please reload.',
+            }))
+          }
+        } finally {
+          localBusy = false
+        }
+      }
+
+      let localReps = 0
+      function connect() {
+        if (cancelled || !WS_URL) return
+        let socket
+        let serverReps = 0
+        pending = new Map()
+        function retry() {
+          if (cancelled || (socket && socket !== wsRef.current)) return
+          wsRef.current = null
+          pending.clear()
+          socket?.close()
+          clearTimeout(watchdog)
+          lastReply = -Infinity
+          if (!assess || localFailed) setWsStatus(localFailed ? 'error' : 'connecting')
+          retryTimer = setTimeout(connect, Math.min(1000 * 2 ** failures++, 12000))
+        }
+        try {
+          socket = new WebSocket(WS_URL)
+        } catch {
+          retry()
+          return
+        }
+        resetConnection = retry
+        wsRef.current = socket
+        watchdog = setTimeout(retry, 25000)
+        socket.onopen = () => {
+          if (socket === wsRef.current) clearTimeout(watchdog)
+        }
+        socket.onerror = socket.onclose = retry
+        socket.onmessage = (event) => {
+          if (cancelled || socket !== wsRef.current) return
+          let data
+          try {
+            data = JSON.parse(event.data)
+          } catch {
+            retry()
             return
           }
-
-          const newMetrics = {
-            correct_posture: !!data.correct_posture,
-            progress: typeof data.progress === 'number' ? data.progress : 0,
-            posture_score: typeof data.posture_score === 'number' ? data.posture_score : 0,
-            rep_count: typeof data.rep_count === 'number' ? data.rep_count : 0,
-            feedback: data.feedback || '',
+          if (!data || data.error) {
+            retry()
+            return
           }
-          setMetrics(newMetrics)
+          const captured = pending.get(data.seq)
+          if (captured === undefined) return
+          for (const seq of pending.keys()) {
+            if (seq <= data.seq) pending.delete(seq)
+          }
+          if (document.hidden || performance.now() - captured > 2000) return
+          lastReply = performance.now()
+          failures = 0
+          setWsStatus('open')
+          const points = data.landmarks
+          const framing = framingCue(points, vid.videoWidth, vid.videoHeight)
+          const correct = framing ? null : !!data.correct_posture
+          const correction = framing || (!correct && data.feedback) || ''
+          const reps = data.rep_count ?? serverReps
+          const added = framing || assess ? 0 : Math.max(0, reps - serverReps)
+          serverReps = reps
+          assess = null
+          showPose(points, correct, correction, added, data)
+        }
+      }
 
-          // Draw skeleton immediately on the canvas without waiting for React state update
-          const sk = skeletonRef.current
-          const vid2 = videoRef.current
-          if (sk && vid2 && vid2.videoWidth) {
-            if (sk.width !== vid2.videoWidth || sk.height !== vid2.videoHeight) {
-              sk.width = vid2.videoWidth
-              sk.height = vid2.videoHeight
+      // Encode off the rendering path and cap the network queue at two fresh frames.
+      function sendFrame(socket, captured) {
+        const scale = Math.min(1, 640 / Math.max(vid.videoWidth, vid.videoHeight))
+        const width = Math.round(vid.videoWidth * scale)
+        const height = Math.round(vid.videoHeight * scale)
+        if (cap.width !== width) cap.width = width
+        if (cap.height !== height) cap.height = height
+        context.drawImage(vid, 0, 0, width, height)
+        encoding = true
+        cap.toBlob(
+          (blob) => {
+            if (!blob || cancelled || socket !== wsRef.current) {
+              encoding = false
+              return
             }
-            if (data.landmarks) {
-              drawSkeleton(sk, data.landmarks, newMetrics.correct_posture)
-            } else {
-              sk.getContext('2d').clearRect(0, 0, sk.width, sk.height)
+            const reader = new FileReader()
+            reader.onloadend = () => {
+              encoding = false
+              if (
+                cancelled ||
+                document.hidden ||
+                !reader.result ||
+                socket !== wsRef.current ||
+                socket.readyState !== WebSocket.OPEN ||
+                performance.now() - captured > 500
+              )
+                return
+              const seq = ++seqNum
+              pending.set(seq, captured)
+              socket.send(
+                JSON.stringify({
+                  exercise: backendNameRef.current,
+                  frame: reader.result,
+                  seq,
+                  timestamp: captured,
+                }),
+              )
             }
-          }
-
-          // Voice feedback
-          const prevPosture = lastPostureRef.current
-          const prevRep = lastRepRef.current
-          if (prevPosture !== null) {
-            if (!prevPosture && newMetrics.correct_posture) speakFeedback('Good posture.')
-            if (prevPosture && !newMetrics.correct_posture) speakFeedback('Adjust your posture.')
-          }
-          lastPostureRef.current = newMetrics.correct_posture
-          if (newMetrics.rep_count > 0 && newMetrics.rep_count !== prevRep) {
-            if (newMetrics.rep_count > prevRep) recordWorkoutDay(user?.id)
-            speakFeedback(`Rep ${newMetrics.rep_count}`)
-            lastRepRef.current = newMetrics.rep_count
-          }
-        } catch {
-          /* Ignore malformed frame data. */
-        }
-      }
-
-      ws.onerror = () => {
-        if (!cancelled) {
-          setWsStatus('error')
-          setMetrics((m) => ({
-            ...m,
-            feedback:
-              'Posture AI backend is unavailable. Please check your connection and try again.',
-          }))
-        }
-      }
-      ws.onclose = () => {
-        inFlight = false
-        if (!cancelled) setWsStatus('closed')
-      }
-
-      // ── 4. RAF loop — zero-backlog frame capture ──────────────────────────
-      //
-      // Capture canvas maintains the camera's exact intrinsic aspect ratio at
-      // optimal 640px width (e.g. 640x480 for 4:3, 640x360 for 16:9).
-      // This keeps toDataURL encoding under 2ms (preventing main-thread blocking)
-      // while providing 100% geometric aspect fidelity for MediaPipe.
-      const cap = captureRef.current
-      const capCtx = cap ? cap.getContext('2d') : null
-
-      function rafLoop() {
-        if (cancelled) return
-        rafId = requestAnimationFrame(rafLoop)
-
-        // Gate: drop if already in-flight or WS not open
-        if (inFlight) return
-        if (!wsRef.current || wsRef.current.readyState !== WebSocket.OPEN) return
-
-        const v = videoRef.current
-        if (!v || v.readyState < 2 || !v.videoWidth || !v.videoHeight) return
-        if (!cap || !capCtx) return
-
-        // Maintain exact camera aspect ratio with fast 640px target width
-        const vW = v.videoWidth
-        const vH = v.videoHeight
-        const aspect = vW / vH
-        const targetW = Math.min(vW, 640)
-        const targetH = Math.round(targetW / aspect)
-
-        if (cap.width !== targetW || cap.height !== targetH) {
-          cap.width = targetW
-          cap.height = targetH
-        }
-
-        // Draw camera frame downscaled cleanly preserving aspect ratio
-        capCtx.drawImage(v, 0, 0, targetW, targetH)
-        const frameB64 = cap.toDataURL('image/jpeg', 0.8)
-
-        inFlight = true
-        seqNum++
-
-        frameTimerRef.current = rafId
-
-        wsRef.current.send(
-          JSON.stringify({
-            exercise: backendNameRef.current,
-            frame: frameB64,
-            seq: seqNum,
-            timestamp: performance.now(),
-          }),
+            reader.readAsDataURL(blob)
+          },
+          'image/jpeg',
+          0.78,
         )
       }
 
-      rafId = requestAnimationFrame(rafLoop)
-      frameTimerRef.current = rafId
+      function rafLoop(now) {
+        if (cancelled) return
+        frameTimerRef.current = requestAnimationFrame(rafLoop)
+        if (
+          document.hidden ||
+          vid.readyState < 2 ||
+          !vid.videoWidth ||
+          !vid.videoHeight ||
+          now - lastCapture < 100 ||
+          lastFrame === vid.currentTime
+        )
+          return
+        lastCapture = now
+        lastFrame = vid.currentTime
+        if (now - lastReply > 2500 && !localBusy && !localFailed) {
+          if (!assess) {
+            localReps = 0
+            assess = localAssessment(backendNameRef.current)
+          }
+          trackLocally()
+        }
+        const socket = wsRef.current
+        if (socket && pending.size && now - pending.values().next().value > 6000) {
+          resetConnection()
+          return
+        }
+        if (
+          !encoding &&
+          pending.size < 2 &&
+          socket?.readyState === WebSocket.OPEN &&
+          !socket.bufferedAmount
+        ) {
+          sendFrame(socket, now)
+        }
+      }
+
+      connect()
+      frameTimerRef.current = requestAnimationFrame(rafLoop)
     }
 
     const sk = skeletonRef.current
@@ -2312,13 +2382,14 @@ function AITrainingView({ exercise, backendName, streamRef, wsRef, frameTimerRef
 
     return () => {
       cancelled = true
-      inFlight = false
-      if (rafId !== null) {
-        cancelAnimationFrame(rafId)
-        rafId = null
-      }
+      clearTimeout(retryTimer)
+      clearTimeout(watchdog)
+      if (video) video.onresize = video.onloadedmetadata = null
+      localPose?.close().catch(console.error)
+      cancelAnimationFrame(frameTimerRef.current)
       frameTimerRef.current = null
-      if (window.speechSynthesis) window.speechSynthesis.cancel()
+      // React can replay effects while the workout is still mounted.
+      if (!video?.isConnected) stopCoach()
       if (streamRef.current) {
         streamRef.current.getTracks().forEach((t) => t.stop())
         streamRef.current = null
@@ -2332,318 +2403,91 @@ function AITrainingView({ exercise, backendName, streamRef, wsRef, frameTimerRef
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   const scoreColor = (v) => (v >= 80 ? '#ffffff' : v >= 55 ? '#f2f0ef' : '#a30d32')
-  const postureColor = metrics.correct_posture ? '#ffffff' : '#a30d32'
-  const WS_COLORS = { connecting: '#f2f0ef', open: '#ffffff', closed: '#f2f0ef', error: '#a30d32' }
+  const postureColor = metrics.correct_posture === false ? '#a30d32' : '#ffffff'
+  const WS_COLORS = {
+    connecting: '#f2f0ef',
+    open: '#ffffff',
+    local: '#ffffff',
+    closed: '#f2f0ef',
+    error: '#a30d32',
+  }
   const WS_LABELS = {
+    local: 'On device',
     connecting: 'Connecting\u2026',
     open: 'Connected',
     closed: 'Disconnected',
     error: 'Backend offline',
   }
 
-  const hudPanel = {
-    background: 'rgba(0,0,0,0.58)',
-    backdropFilter: 'blur(12px)',
-    WebkitBackdropFilter: 'blur(12px)',
-    border: '1px solid rgba(255,255,255,0.1)',
-    borderRadius: 14,
-    padding: '0.85rem 1.1rem',
-  }
-
   const content = (
-    <div
-      className="training-hud"
-      aria-label="AI Training full-screen mode"
-      style={{
-        position: 'fixed',
-        inset: 0,
-        zIndex: 999999,
-        background: '#000',
-        overflow: 'hidden',
-      }}
-    >
-      {/* Camera background — mirrored via CSS */}
-      <video
-        ref={videoRef}
-        autoPlay
-        playsInline
-        muted
-        aria-label="Live webcam for AI posture analysis"
-        style={{
-          position: 'absolute',
-          inset: 0,
-          width: '100%',
-          height: '100%',
-          objectFit: 'cover',
-          transform: 'scaleX(-1)',
-        }}
-      />
-
-      {/* Skeleton canvas — same native dims as camera frame
-            transform:scaleX(-1) matches the video mirror exactly.
-            Landmarks are drawn with raw x*W, y*H (no manual flip)
-            because the CSS mirror handles the horizontal reversal.  */}
-      <canvas
-        ref={skeletonRef}
-        style={{
-          position: 'absolute',
-          inset: 0,
-          width: '100%',
-          height: '100%',
-          objectFit: 'cover',
-          transform: 'scaleX(-1)',
-          pointerEvents: 'none',
-        }}
-      />
-
-      {/* Hidden capture canvas */}
-      <canvas ref={captureRef} style={{ display: 'none' }} />
-
-      {/* Vignette for HUD readability */}
-      <div
-        style={{
-          position: 'absolute',
-          inset: 0,
-          pointerEvents: 'none',
-          background:
-            'linear-gradient(to bottom, rgba(0,0,0,0.52) 0%, transparent 20%, transparent 68%, rgba(0,0,0,0.65) 100%)',
-        }}
-      />
-
-      {/* HUD Corner Reticles */}
-      <div className="cn-reticle-tl" />
-      <div className="cn-reticle-tr" />
-      <div className="cn-reticle-bl" />
-      <div className="cn-reticle-br" />
-
-      {/* ── TOP-LEFT: exercise name + connection status ── */}
-      <div
-        className="training-title"
-        style={{
-          position: 'absolute',
-          top: '1.25rem',
-          left: '1.25rem',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '0.6rem',
-          zIndex: 20,
-        }}
-      >
-        <div style={hudPanel}>
-          <div
-            style={{
-              fontSize: 'var(--size-label)',
-              fontWeight: 800,
-              color: 'var(--accent)',
-              textTransform: 'uppercase',
-              letterSpacing: '0.12em',
-              marginBottom: '0.25rem',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '0.4rem',
-            }}
-          >
-            <Brain size={12} /> AI Live Pose Tracking
+    <div className="training-hud" aria-label="AI Training full-screen mode">
+      <div className="training-camera">
+        <video
+          ref={videoRef}
+          autoPlay
+          playsInline
+          muted
+          aria-label="Live webcam for AI posture analysis"
+        />
+        <canvas ref={skeletonRef} aria-hidden="true" />
+        <canvas ref={captureRef} hidden />
+        <div className="cn-reticle-tl" />
+        <div className="cn-reticle-tr" />
+        <div className="cn-reticle-bl" />
+        <div className="cn-reticle-br" />
+        {camError && (
+          <div className="training-error" role="alert">
+            <strong>Camera Error</strong>
+            {camError}
           </div>
-          <div
-            style={{
-              fontFamily: "'Outfit', sans-serif",
-              fontSize: 'var(--size-card)',
-              fontWeight: 800,
-              color: '#ffffff',
-              lineHeight: 1.1,
-            }}
-          >
-            {exercise.name}
-          </div>
-        </div>
-        <div
-          style={{
-            ...hudPanel,
-            padding: '0.45rem 0.85rem',
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '0.5rem',
-            fontSize: 'var(--size-label)',
-            fontWeight: 700,
-            color: WS_COLORS[wsStatus],
-            textTransform: 'uppercase',
-            letterSpacing: '0.08em',
-          }}
-        >
-          <span
-            style={{
-              width: 8,
-              height: 8,
-              borderRadius: '50%',
-              background: WS_COLORS[wsStatus],
-              flexShrink: 0,
-              boxShadow: wsStatus === 'open' ? '0 0 10px ' + WS_COLORS[wsStatus] : 'none',
-              animation: wsStatus === 'connecting' ? 'aiPulse 1.2s ease-in-out infinite' : 'none',
-            }}
-          />
-          {WS_LABELS[wsStatus]}
-        </div>
+        )}
       </div>
 
-      {/* ── TOP-RIGHT: reps + form score + posture badge ── */}
-      <div
-        className="training-metrics"
-        style={{
-          position: 'absolute',
-          top: '1.25rem',
-          right: '1.25rem',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '0.6rem',
-          alignItems: 'flex-end',
-          minWidth: 160,
-          zIndex: 20,
-        }}
-      >
-        <div
-          style={{
-            ...hudPanel,
-            textAlign: 'center',
-            minWidth: 140,
-            boxShadow: '0 8px 30px rgba(0,0,0,0.5)',
-          }}
-        >
-          <div
-            style={{
-              fontSize: 'var(--size-label)',
-              fontWeight: 800,
-              color: 'var(--accent)',
-              textTransform: 'uppercase',
-              letterSpacing: '0.12em',
-              marginBottom: '0.1rem',
-            }}
-          >
-            Reps Completed
-          </div>
-          <div
-            style={{
-              fontFamily: "'Outfit', sans-serif",
-              fontSize: 'var(--size-title)',
-              fontWeight: 900,
-              color: 'var(--accent)',
-              lineHeight: 1,
-              textShadow: '0 0 20px rgba(109,1,26,0.5)',
-            }}
-          >
-            {metrics.rep_count}
-          </div>
-        </div>
-        <div style={{ ...hudPanel, minWidth: 160 }}>
-          <div
-            style={{
-              fontSize: 'var(--size-label)',
-              fontWeight: 800,
-              color: 'var(--text3)',
-              textTransform: 'uppercase',
-              letterSpacing: '0.1em',
-              marginBottom: '0.45rem',
-            }}
-          >
-            Form Accuracy
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-            <div
-              style={{
-                fontFamily: "'Outfit', sans-serif",
-                fontSize: 'var(--size-metric)',
-                fontWeight: 800,
-                color: scoreColor(metrics.posture_score),
-                lineHeight: 1,
-              }}
-            >
-              {Math.round(metrics.posture_score)}
+      <div className="training-panel">
+        <header className="training-title">
+          <div>
+            <div className="training-label">
+              <Brain size={16} /> AI Live Pose Tracking
             </div>
-            <div
-              style={{
-                flex: 1,
-                height: 6,
-                background: 'rgba(255,255,255,0.12)',
-                borderRadius: 4,
-                overflow: 'hidden',
-              }}
-            >
+            <h2>{exercise.name}</h2>
+          </div>
+          <span className="training-status">
+            <span className="cn-beacon" style={{ background: WS_COLORS[wsStatus] }} />
+            {WS_LABELS[wsStatus]}
+          </span>
+        </header>
+
+        <div className="training-metrics">
+          <div>
+            Reps Completed
+            <strong>{metrics.rep_count}</strong>
+          </div>
+          <div>
+            Form Accuracy
+            <strong>{wsStatus === 'local' ? '—' : Math.round(metrics.posture_score)}</strong>
+            <div className="training-bar">
               <div
                 style={{
-                  height: '100%',
                   width: metrics.posture_score + '%',
                   background: scoreColor(metrics.posture_score),
-                  borderRadius: 4,
-                  transition: 'width 0.3s ease',
-                  boxShadow: `0 0 8px ${scoreColor(metrics.posture_score)}`,
                 }}
               />
             </div>
           </div>
+          <div className="training-status">
+            <span className="cn-beacon" style={{ background: postureColor }} />
+            {metrics.correct_posture === null
+              ? 'Checking position'
+              : metrics.correct_posture
+                ? 'Good Form'
+                : 'Adjust Form'}
+          </div>
         </div>
-        <div
-          style={{
-            ...hudPanel,
-            padding: '0.45rem 0.95rem',
-            fontSize: 'var(--size-label)',
-            fontWeight: 800,
-            textTransform: 'uppercase',
-            letterSpacing: '0.08em',
-            color: postureColor,
-            border: '1.5px solid ' + postureColor + '60',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '0.5rem',
-            background: 'rgba(0,0,0,0.65)',
-          }}
-        >
-          <span className="cn-beacon" style={{ background: postureColor }} />
-          {metrics.correct_posture ? 'Good Form' : 'Adjust Form'}
-        </div>
-      </div>
 
-      {/* ── BOTTOM: AI feedback + progress bar ── */}
-      <div
-        className="training-feedback"
-        style={{
-          position: 'absolute',
-          bottom: '1.25rem',
-          left: '1.25rem',
-          right: '9.5rem',
-          zIndex: 20,
-        }}
-      >
-        <div
-          style={{
-            ...hudPanel,
-            background: 'rgba(0,0,0, 0.78)',
-            borderColor: 'rgba(109,1,26,0.3)',
-            boxShadow: '0 8px 32px rgba(0,0,0,0.6)',
-          }}
-        >
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              marginBottom: '0.45rem',
-            }}
-          >
-            <div
-              style={{
-                fontSize: 'var(--size-label)',
-                fontWeight: 800,
-                color: 'var(--accent)',
-                textTransform: 'uppercase',
-                letterSpacing: '0.12em',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.4rem',
-              }}
-            >
-              <Flame size={12} /> AI Live Guidance
-            </div>
-            <div className="cn-soundwave">
+        <div className="training-feedback">
+          <div className="training-label">
+            <Flame size={16} /> AI Live Guidance
+            <div className="cn-soundwave" aria-hidden="true">
               <div className="cn-wave-bar" />
               <div className="cn-wave-bar" />
               <div className="cn-wave-bar" />
@@ -2651,122 +2495,19 @@ function AITrainingView({ exercise, backendName, streamRef, wsRef, frameTimerRef
               <div className="cn-wave-bar" />
             </div>
           </div>
-          <div
-            style={{
-              fontSize: 'var(--size-body)',
-              color: '#ffffff',
-              lineHeight: 1.5,
-              marginBottom: '0.75rem',
-              fontWeight: 600,
-            }}
-          >
-            {metrics.feedback}
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-            <div
-              style={{
-                flex: 1,
-                height: 7,
-                background: 'rgba(255,255,255,0.12)',
-                borderRadius: 4,
-                overflow: 'hidden',
-              }}
-            >
-              <div
-                style={{
-                  height: '100%',
-                  width: metrics.progress + '%',
-                  background: 'linear-gradient(90deg,#f2f0ef,#6d011a)',
-                  borderRadius: 4,
-                  transition: 'width 0.2s ease',
-                  boxShadow: '0 0 10px rgba(109,1,26,0.6)',
-                }}
-              />
+          <p>{metrics.feedback}</p>
+          <div className="training-progress">
+            <div className="training-bar">
+              <div style={{ width: metrics.progress + '%' }} />
             </div>
-            <div
-              style={{
-                fontSize: 'var(--size-label)',
-                fontWeight: 800,
-                color: 'var(--text)',
-                width: '3.2rem',
-                textAlign: 'right',
-                fontFamily: "'Outfit', sans-serif",
-              }}
-            >
-              {Math.round(metrics.progress)}%
-            </div>
+            {Math.round(metrics.progress)}%
           </div>
         </div>
       </div>
 
-      {/* ── BOTTOM-RIGHT: stop button ── */}
-      <div
-        className="training-stop"
-        style={{ position: 'absolute', bottom: '1.25rem', right: '1.25rem', zIndex: 20 }}
-      >
-        <button
-          aria-label="Stop AI Training"
-          onClick={() => {
-            if (window.speechSynthesis) window.speechSynthesis.cancel()
-            onStop()
-          }}
-          style={{
-            padding: '0.7rem 1.1rem',
-            borderRadius: 12,
-            background: 'rgba(109,1,26,0.18)',
-            border: '1.5px solid rgba(109,1,26,0.6)',
-            color: '#f2f0ef',
-            fontWeight: 800,
-            fontSize: 'var(--size-label)',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '0.45rem',
-            cursor: 'pointer',
-            textTransform: 'uppercase',
-            letterSpacing: '0.05em',
-            backdropFilter: 'blur(10px)',
-            WebkitBackdropFilter: 'blur(10px)',
-            transition: 'background 0.2s ease, transform 0.15s ease',
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.background = 'rgba(109,1,26,0.35)'
-            e.currentTarget.style.transform = 'translateY(-1px)'
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.background = 'rgba(109,1,26,0.18)'
-            e.currentTarget.style.transform = 'translateY(0)'
-          }}
-        >
-          <StopCircle size={15} /> Stop Training
-        </button>
-      </div>
-
-      {/* Camera error banner */}
-      {camError && (
-        <div
-          className="training-error"
-          style={{
-            position: 'absolute',
-            top: '50%',
-            left: '50%',
-            transform: 'translate(-50%,-50%)',
-            background: 'rgba(109,1,26,0.15)',
-            border: '1px solid rgba(109,1,26,0.4)',
-            borderRadius: 14,
-            padding: '1.5rem 2rem',
-            color: '#f2f0ef',
-            fontSize: 'var(--size-control)',
-            textAlign: 'center',
-            backdropFilter: 'blur(8px)',
-            maxWidth: 400,
-          }}
-        >
-          <div style={{ fontWeight: 800, marginBottom: '0.5rem' }}>⚠ Camera Error</div>
-          {camError}
-        </div>
-      )}
-
-      <style>{`@keyframes aiPulse{0%,100%{opacity:1}50%{opacity:0.3}}`}</style>
+      <button className="training-stop" aria-label="Stop AI Training" onClick={onStop}>
+        <StopCircle size={19} /> Stop Training
+      </button>
     </div>
   )
 
