@@ -4,15 +4,15 @@ import './preloader.css'
 
 const dumbbells = [
   { delay: '0s', size: 72, color: 'var(--red)' },
-  { delay: '0.16s', size: 90, color: 'var(--frost)' },
-  { delay: '0.32s', size: 68, color: 'var(--gold)' },
+  { delay: '0.08s', size: 90, color: 'var(--frost)' },
+  { delay: '0.16s', size: 68, color: 'var(--gold)' },
 ]
 
 export default function Preloader({ onDone }) {
   useEffect(() => {
     const finish = () => onDone(true)
     // Dismiss the intro even if the browser suppresses CSS animations.
-    const fallback = setTimeout(finish, 1600)
+    const fallback = setTimeout(finish, 950)
     window.addEventListener('keydown', finish)
     window.addEventListener('wheel', finish, { passive: true })
     return () => {

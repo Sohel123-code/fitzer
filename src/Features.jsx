@@ -21,7 +21,7 @@ export default function Features() {
           <div className="features-zigzag-container">
             {/* Feature 1: Food Calorie Detection */}
             <div className="zigzag-row zigzag-left" id="feat-calorie">
-              <a className="zigzag-card feature-card card-orange" href="/diet.html">
+              <a className="zigzag-card feature-card card-orange" href="/diet">
                 <div className="card-header-row">
                   <div className="card-icon-wrap icon-orange">
                     <svg
@@ -95,7 +95,7 @@ export default function Features() {
                   <span className="pm-sub green-txt">&#10003; 98% Biomechanical Precision</span>
                 </div>
               </div>
-              <a className="zigzag-card feature-card card-red" href="/exercise.html">
+              <a className="zigzag-card feature-card card-red" href="/exercise">
                 <div className="card-header-row">
                   <div className="card-icon-wrap icon-red">
                     <svg
@@ -153,7 +153,7 @@ export default function Features() {
 
             {/* Feature 3: Personalised AI Assistant */}
             <div className="zigzag-row zigzag-left" id="feat-ai">
-              <a className="zigzag-card feature-card card-olive" href="/coach.html">
+              <a className="zigzag-card feature-card card-olive" href="/aicoach">
                 <div className="card-header-row">
                   <div className="card-icon-wrap icon-olive">
                     <svg
@@ -225,7 +225,7 @@ export default function Features() {
                   <span className="pm-sub amber-txt">&#10022; Clean Hypertrophy Plan</span>
                 </div>
               </div>
-              <a className="zigzag-card feature-card card-amber" href="/diet.html">
+              <a className="zigzag-card feature-card card-amber" href="/diet">
                 <div className="card-header-row">
                   <div className="card-icon-wrap icon-amber">
                     <svg
@@ -284,7 +284,7 @@ export default function Features() {
 
             {/* Feature 5: Exercise Recommendations */}
             <div className="zigzag-finale" id="feat-exercise">
-              <a className="feature-card card-full card-cyan" href="/exercise.html">
+              <a className="feature-card card-full card-cyan" href="/exercise">
                 <div className="exercise-card-inner">
                   <div className="exercise-text">
                     <div className="card-icon-wrap icon-cyan">

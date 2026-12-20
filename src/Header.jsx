@@ -6,14 +6,14 @@ import './header.css'
 
 const primary = [
   ['Home', '/'],
-  ['Exercises', '/exercise.html'],
-  ['Diet Plans', '/diet.html'],
-  ['AI Coach', '/coach.html'],
+  ['Exercises', '/exercise'],
+  ['Diet Plans', '/diet'],
+  ['AI Coach', '/aicoach'],
 ]
 
 const explore = [
-  ['Features', '/features.html'],
-  ['AI Demo', '/demo.html'],
+  ['Features', '/features'],
+  ['AI Demo', '/demo'],
 ]
 
 const visitorLinks = [primary[0], explore[0]]
@@ -104,7 +104,7 @@ export default function Header() {
           >
             {light ? <Moon size={19} /> : <Sun size={19} />}
           </button>
-          <a className="site-action" href={user ? '/profile.html' : '/login.html'}>
+          <a className="site-action" href={user ? '/profile' : '/login'}>
             {user?.avatar_url && <img src={user.avatar_url} alt="" referrerPolicy="no-referrer" />}
             {user ? 'Dashboard' : 'Login'}
             <ArrowUpRight size={16} />

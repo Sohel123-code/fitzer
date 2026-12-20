@@ -14,10 +14,10 @@ function HeroText() {
         posture correction, personalised nutrition plans, and elite workout intelligence.
       </p>
       <div className="hero-buttons">
-        <a className="start-button" href="/exercise.html">
+        <a className="start-button" href="/exercise">
           Start Free <ArrowRight size={19} />
         </a>
-        <a className="demo-button" href="/demo.html">
+        <a className="demo-button" href="/demo">
           <span>
             <Play size={14} fill="currentColor" />
           </span>
@@ -35,6 +35,7 @@ function Dumbbells() {
       <div className="speed-lines" aria-hidden="true" />
       <div className={ready ? 'weights landed' : 'weights'}>
         <picture>
+          <source media="(max-width: 480px)" type="image/webp" srcSet="/dumbell-480.webp" />
           <source
             type="image/webp"
             srcSet="/dumbell-480.webp 480w, /dumbell.webp 870w"

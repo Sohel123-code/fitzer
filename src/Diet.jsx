@@ -162,7 +162,7 @@ function PlanShelf() {
   return (
     <section className="plan-shelf" aria-label="Daily meal plans">
       {plans.map((plan) => (
-        <a className="plan-tile" key={plan.id} href={`/diet.html?plan=${plan.id}`}>
+        <a className="plan-tile" key={plan.id} href={`/diet?plan=${plan.id}`}>
           <div>
             {React.createElement(planIcons[plan.id], { size: 24, 'aria-hidden': true })}
             {plan.id === 'weight-loss' && <span className="plan-tag">Featured</span>}
@@ -190,7 +190,7 @@ function DayPlan({ plan }) {
 
   return (
     <article className="day-menu">
-      <a className="plan-back" href="/diet.html">
+      <a className="plan-back" href="/diet">
         <ArrowLeft size={16} aria-hidden="true" /> All diet plans
       </a>
       <header className="member-intro">
@@ -288,7 +288,7 @@ function DayPlan({ plan }) {
           </a>
         </nav>
       </aside>
-      <a className="plan-back" href="/diet.html">
+      <a className="plan-back" href="/diet">
         <ArrowLeft size={16} aria-hidden="true" /> All diet plans
       </a>
     </article>

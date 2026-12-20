@@ -12,7 +12,7 @@ self.addEventListener('push', (event) => {
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close()
-  const target = new URL('/diet.html', self.location.origin).href
+  const target = new URL('/diet', self.location.origin).href
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windows) => {
       const diet = windows.find((client) => client.url.split('?')[0].split('#')[0] === target)

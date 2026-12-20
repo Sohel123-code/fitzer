@@ -41,32 +41,49 @@ const tools = [
     icon: Dumbbell,
     title: 'Workout tracking',
     description: 'Pick an exercise and let your camera count each rep.',
-    href: '/exercise.html',
+    href: '/exercise',
   },
   {
     id: 'stat-posture-eng',
     icon: PersonStanding,
     title: 'Posture checks',
     description: 'See where to adjust your form as you move.',
-    href: '/demo.html#showcase-posture',
+    href: '/demo#showcase-posture',
   },
   {
     id: 'stat-nutrition-eng',
     icon: ScanLine,
     title: 'Meal scanner',
     description: 'Snap a photo to estimate calories and macros.',
-    href: '/demo.html#showcase-scan',
+    href: '/demo#showcase-scan',
   },
   {
     id: 'stat-voice-eng',
     icon: AudioLines,
     title: 'Voice coaching',
     description: 'Hear rep counts and form cues as you train.',
-    href: '/exercise.html',
+    href: '/exercise',
   },
 ]
 
-const loadMotion = () => import('./overviewMotion').then((module) => module.default)
+// Keep the Framer gestures bundle off the initial render path.
+async function loadMotion() {
+  const overview = document.querySelector('.home-overview')
+  if (overview && 'IntersectionObserver' in window) {
+    await new Promise((resolve) => {
+      const observer = new IntersectionObserver(
+        ([entry]) => {
+          if (!entry.isIntersecting) return
+          observer.disconnect()
+          resolve()
+        },
+        { rootMargin: '75% 0px' },
+      )
+      observer.observe(overview)
+    })
+  }
+  return (await import('./overviewMotion')).default
+}
 
 const groupVariants = {
   visible: { transition: { staggerChildren: 0.075 } },

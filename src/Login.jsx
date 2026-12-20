@@ -45,18 +45,22 @@ function LoginArtwork() {
   )
 }
 
+const expired = /error_code=otp_expired/.test(location.hash + location.search)
+
 export default function Login() {
-  const { signIn, signUp, signInWithGoogle } = useAuth()
-  const [mode, setMode] = useState('signin')
+  const { signIn, signUp, signInWithGoogle, recovering } = useAuth()
+  const [mode, setMode] = useState(expired ? 'forgot' : 'signin')
+  const [confirmation, setConfirmation] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [name, setName] = useState('')
   const [username, setUsername] = useState('')
   const [pending, setPending] = useState(null)
   const [showPassword, setShowPassword] = useState(false)
-  const [error, setError] = useState('')
+  const [error, setError] = useState(expired ? 'This link expired. Request a new one.' : '')
   const [success, setSuccess] = useState('')
-  const signingUp = mode === 'signup'
+  const signingUp = !recovering && mode === 'signup'
+  const forgot = !recovering && mode === 'forgot'
   const loading = pending !== null
 
   const handleSubmit = async (e) => {
@@ -66,9 +70,31 @@ export default function Login() {
     setPending('email')
 
     try {
+      if (recovering) {
+        if (password.length < 6 || !password.trim()) {
+          throw new Error('Enter a password with at least 6 characters.')
+        }
+        if (password !== confirmation) throw new Error('The passwords do not match.')
+        const { supabase } = await import('./lib/supabaseClient')
+        const { error } = await supabase.auth.updateUser({ password })
+        if (error) throw error
+        setPassword('')
+        setConfirmation('')
+        setSuccess('Password updated. You can continue to Fitzer.')
+        return
+      }
       const address = email.trim().toLowerCase()
       if (!isValidEmail(address)) {
         setError('Enter a valid email address, such as you@example.com.')
+        return
+      }
+      if (forgot) {
+        const { supabase } = await import('./lib/supabaseClient')
+        const { error } = await supabase.auth.resetPasswordForEmail(address, {
+          redirectTo: new URL('/login.html', location.origin).href,
+        })
+        if (error) throw error
+        setSuccess('If an account matches this address, check your inbox for a reset link.')
         return
       }
       if (!signingUp) {
@@ -121,8 +147,8 @@ export default function Login() {
     }
   }
 
-  function switchMode() {
-    setMode(signingUp ? 'signin' : 'signup')
+  function switchMode(next) {
+    setMode(next)
     setError('')
     setSuccess('')
     setShowPassword(false)
@@ -130,8 +156,13 @@ export default function Login() {
   }
 
   const PasswordIcon = showPassword ? EyeOff : Eye
-  const submitLabel = signingUp ? 'Create account' : 'Sign in'
-  const pendingLabel = signingUp ? 'Creating account…' : 'Signing in…'
+  const view = recovering ? 'reset' : mode
+  const [title, submitLabel, pendingLabel] = {
+    signin: ['Welcome back', 'Sign in', 'Signing in…'],
+    signup: ['Create your account', 'Create account', 'Creating account…'],
+    forgot: ['Forgot password?', 'Send reset link', 'Sending…'],
+    reset: ['Choose a new password', 'Save password', 'Saving…'],
+  }[view]
 
   return (
     <>
@@ -141,13 +172,23 @@ export default function Login() {
           <div className="login-panel">
             <form className="login-form" aria-labelledby="login-title" onSubmit={handleSubmit}>
               <div className="login-heading">
-                <h1 id="login-title">{signingUp ? 'Create your account' : 'Welcome back'}</h1>
-                <p>
-                  {signingUp ? 'Already have an account?' : 'New to Fitzer?'}{' '}
-                  <button type="button" disabled={loading} onClick={switchMode}>
-                    {signingUp ? 'Sign in' : 'Create an account'}
-                  </button>
-                </p>
+                <h1 id="login-title">{title}</h1>
+                {!recovering && (
+                  <p>
+                    {forgot
+                      ? 'Enter your account email to receive a reset link.'
+                      : signingUp
+                        ? 'Already have an account?'
+                        : 'New to Fitzer?'}{' '}
+                    <button
+                      type="button"
+                      disabled={loading}
+                      onClick={() => switchMode(view === 'signin' ? 'signup' : 'signin')}
+                    >
+                      {view === 'signin' ? 'Create an account' : 'Back to sign in'}
+                    </button>
+                  </p>
+                )}
               </div>
 
               {signingUp && (
@@ -180,38 +221,61 @@ export default function Login() {
                   />
                 </div>
               )}
-              <AccountField
-                id="email"
-                label="Email address"
-                icon={Mail}
-                type="email"
-                maxLength={254}
-                autoComplete={signingUp ? 'email' : 'username'}
-                autoCapitalize="none"
-                placeholder="you@example.com"
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-                required
-              />
-              <AccountField
-                id="password"
-                label="Password"
-                icon={LockKeyhole}
-                type={showPassword ? 'text' : 'password'}
-                autoComplete={signingUp ? 'new-password' : 'current-password'}
-                placeholder={signingUp ? '6+ characters' : 'Enter password'}
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-                required
-              >
-                <button
-                  type="button"
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  onClick={() => setShowPassword(!showPassword)}
+              {!recovering && (
+                <AccountField
+                  id="email"
+                  label="Email address"
+                  icon={Mail}
+                  type="email"
+                  maxLength={254}
+                  autoComplete={signingUp ? 'email' : 'username'}
+                  autoCapitalize="none"
+                  placeholder="you@example.com"
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                  required
+                />
+              )}
+              {!forgot && !(recovering && success) && (
+                <AccountField
+                  id="password"
+                  label={recovering ? 'New password' : 'Password'}
+                  icon={LockKeyhole}
+                  type={showPassword ? 'text' : 'password'}
+                  autoComplete={signingUp || recovering ? 'new-password' : 'current-password'}
+                  placeholder={signingUp || recovering ? '6+ characters' : 'Enter password'}
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  required
                 >
-                  <PasswordIcon size={18} aria-hidden="true" />
-                </button>
-              </AccountField>
+                  <button
+                    type="button"
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    onClick={() => setShowPassword(!showPassword)}
+                  >
+                    <PasswordIcon size={18} aria-hidden="true" />
+                  </button>
+                </AccountField>
+              )}
+              {recovering && !success && (
+                <AccountField
+                  id="confirmation"
+                  label="Confirm new password"
+                  icon={LockKeyhole}
+                  type={showPassword ? 'text' : 'password'}
+                  autoComplete="new-password"
+                  value={confirmation}
+                  onChange={(event) => setConfirmation(event.target.value)}
+                  required
+                />
+              )}
+              {view === 'signin' && (
+                <div className="login-heading" style={{ textAlign: 'right', margin: 0 }}>
+                  <button type="button" disabled={loading} onClick={() => switchMode('forgot')}>
+                    Forgot password?
+                  </button>
+                </div>
+              )}
 
               {error && (
                 <p className="login-message" role="alert">
@@ -224,33 +288,43 @@ export default function Login() {
                 </p>
               )}
 
-              <button type="submit" className="login-action login-submit" disabled={loading}>
-                {pending === 'email' ? (
-                  <>
-                    <Loader2 size={18} className="animate-spin" />
-                    {pendingLabel}
-                  </>
-                ) : (
-                  <>
-                    {submitLabel}
-                    <ArrowRight size={18} />
-                  </>
-                )}
-              </button>
-              <div className="login-divider">or</div>
-              <button
-                type="button"
-                className="login-action login-google"
-                onClick={handleGoogleLogin}
-                disabled={loading}
-              >
-                {pending === 'google' ? (
-                  <Loader2 size={18} className="animate-spin" />
-                ) : (
-                  <GoogleIcon />
-                )}
-                {signingUp ? 'Sign up with Google' : 'Continue with Google'}
-              </button>
+              {recovering && success ? (
+                <a className="login-action login-submit" href="/login">
+                  Continue
+                </a>
+              ) : (
+                <button type="submit" className="login-action login-submit" disabled={loading}>
+                  {pending === 'email' ? (
+                    <>
+                      <Loader2 size={18} className="animate-spin" />
+                      {pendingLabel}
+                    </>
+                  ) : (
+                    <>
+                      {submitLabel}
+                      <ArrowRight size={18} />
+                    </>
+                  )}
+                </button>
+              )}
+              {!forgot && !recovering && (
+                <>
+                  <div className="login-divider">or</div>
+                  <button
+                    type="button"
+                    className="login-action login-google"
+                    onClick={handleGoogleLogin}
+                    disabled={loading}
+                  >
+                    {pending === 'google' ? (
+                      <Loader2 size={18} className="animate-spin" />
+                    ) : (
+                      <GoogleIcon />
+                    )}
+                    {signingUp ? 'Sign up with Google' : 'Continue with Google'}
+                  </button>
+                </>
+              )}
             </form>
             <LoginArtwork />
           </div>

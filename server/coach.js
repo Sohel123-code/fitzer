@@ -65,7 +65,7 @@ async function lookup(name, read, day) {
   return { error: 'Unknown tool' }
 }
 
-export async function coach({ messages, today }, complete, read) {
+export async function coach({ messages, today, voice }, complete, read) {
   if (!Array.isArray(messages) || messages.at(-1)?.role !== 'user') return null
   const history = messages.slice(-11)
   if (
@@ -81,8 +81,12 @@ export async function coach({ messages, today }, complete, read) {
     /^\d{4}-\d{2}-\d{2}$/.test(today) && Math.abs(Date.parse(today) - Date.now()) < 2 * 86400000
       ? today
       : new Date().toISOString().slice(0, 10)
+  const style =
+    voice === true
+      ? '\nThis is a live voice conversation. Speak calmly and directly. Lead with the answer in one or two short sentences. Spell out units for speech. Give one step at a time unless asked for more detail.'
+      : ''
   const conversation = [
-    { role: 'system', content: instructions },
+    { role: 'system', content: instructions + style },
     ...history.map(({ role, content }) => ({ role, content: content.slice(0, 4000) })),
   ]
   const used = new Set()

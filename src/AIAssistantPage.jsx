@@ -5,6 +5,7 @@ import { requestAI } from './lib/requestAI'
 import { localDay } from './lib/workoutActivity'
 import { CinematicLayout } from './CinematicLayout'
 import CoachResponse from './CoachResponse'
+import VoiceChat from './VoiceChat'
 
 export default function AIAssistantPage() {
   const [messages, setMessages] = React.useState([])
@@ -29,7 +30,12 @@ export default function AIAssistantPage() {
     field.style.height = field.scrollHeight + 'px'
   }, [input])
 
-  const addMessage = (msg) => setMessages((prev) => [...prev, msg])
+  const voiceMessages = React.useRef([])
+
+  const finishVoiceChat = () => {
+    const transcript = voiceMessages.current.splice(0)
+    if (transcript.length) setMessages((prev) => [...prev, ...transcript])
+  }
 
   const startChat = () => {
     setMessages([])
@@ -37,24 +43,37 @@ export default function AIAssistantPage() {
     composerRef.current.focus()
   }
 
-  const sendMessage = async () => {
-    const trimmed = input.trim()
+  const sendMessage = async (prompt = input, signal) => {
+    const trimmed = prompt.trim()
     if (!trimmed || isLoading) return
+    const context = signal ? messages.concat(voiceMessages.current) : messages
+    const addMessage = (msg) => {
+      if (signal) voiceMessages.current.push(msg)
+      else setMessages((prev) => [...prev, msg])
+    }
     addMessage({ sender: 'user', text: trimmed })
-    setInput('')
+    if (!signal) setInput('')
 
     try {
       setIsLoading(true)
-      const history = messages.slice(-10).map((message) => ({
+      const history = context.slice(-10).map((message) => ({
         role: message.sender === 'bot' ? 'assistant' : 'user',
         content: message.text,
       }))
-      const { text, sources } = await requestAI('coach', {
-        messages: [...history, { role: 'user', content: trimmed }],
-        today: localDay(),
-      })
+      const { text, sources } = await requestAI(
+        'coach',
+        {
+          messages: [...history, { role: 'user', content: trimmed }],
+          today: localDay(),
+          voice: Boolean(signal),
+        },
+        signal,
+      )
+      if (signal?.aborted) return
       addMessage({ sender: 'bot', text, sources })
+      return text
     } catch (error) {
+      if (signal?.aborted) return
       const message =
         error.message === '401'
           ? 'Sign in again to continue chatting.'
@@ -62,6 +81,7 @@ export default function AIAssistantPage() {
             ? 'Please wait a moment before sending another message.'
             : 'I couldn’t connect to the coach. Please try again.'
       addMessage({ sender: 'bot', text: message })
+      if (signal) throw new Error(message)
     } finally {
       setIsLoading(false)
     }
@@ -86,8 +106,8 @@ export default function AIAssistantPage() {
                 <h2>How can I help you train today?</h2>
                 <p>
                   I’m GigaChat, your personal AI trainer. Ask about workouts, nutrition, recovery or
-                  BMI, or explore <a href="/diet.html">diet plans</a> and{' '}
-                  <a href="/exercise.html">exercises</a>.
+                  BMI, or explore <a href="/diet">diet plans</a> and{' '}
+                  <a href="/exercise">exercises</a>.
                 </p>
               </>
             )}
@@ -124,10 +144,10 @@ export default function AIAssistantPage() {
                   {msg.sources?.length > 0 && (
                     <div className="coach-sources">
                       {msg.sources.includes('get_activity') && (
-                        <a href="/profile.html#workout-heading">Workout activity ↗</a>
+                        <a href="/profile#workout-heading">Workout activity ↗</a>
                       )}
                       {msg.sources.includes('get_preferences') && (
-                        <a href="/profile.html">Fitness profile ↗</a>
+                        <a href="/profile">Fitness profile ↗</a>
                       )}
                     </div>
                   )}
@@ -175,9 +195,10 @@ export default function AIAssistantPage() {
               }
             }}
           />
+          <VoiceChat onTurn={sendMessage} onEnd={finishVoiceChat} disabled={isLoading} />
           <button
             className="coach-send"
-            onClick={sendMessage}
+            onClick={() => sendMessage()}
             disabled={isLoading || !input.trim()}
             aria-label="Send"
           >

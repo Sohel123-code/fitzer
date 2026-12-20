@@ -4,10 +4,8 @@
   display: grid;
   isolation: isolate;
   overflow: hidden;
-  --ink: var(--frost);
-  --muted: #f2f0efbf;
   color: var(--ink);
-  background: var(--pitch);
+  background: var(--canvas);
 }
 .hero-inner {
   display: grid;
@@ -180,7 +178,7 @@
   width: 100%;
 }
 .weights.landed {
-  --drop-duration: 1.12s;
+  --drop-duration: 0.86s;
   opacity: 1;
   animation:
     drop-weights var(--drop-duration),
@@ -273,7 +271,7 @@
     padding: 12px 15px;
   }
   .weights.landed {
-    --drop-duration: 0.82s;
+    --drop-duration: 0.6s;
   }
   .weights {
     filter: none;

@@ -14,11 +14,12 @@ function authRedirect() {
   return target.href
 }
 
-export function AuthProvider({ children }) {
+export function AuthProvider({ children, publicVisit }) {
   const [session, setSession] = useState(null)
   const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(true)
   const [signingOut, setSigningOut] = useState(false)
+  const [recoveryId, setRecoveryId] = useState(null)
   const [syncedId, setSyncedId] = useState(null)
   const userId = user?.id
 
@@ -40,6 +41,24 @@ export function AuthProvider({ children }) {
     let active = true
     let subscription
 
+    // Anonymous public visits need no auth SDK. Still notice sign-in from another tab.
+    function hasSession() {
+      try {
+        return (
+          localStorage.getItem('fitzer.user') ||
+          Object.keys(localStorage).some((key) => /^sb-.+-auth-token$/.test(key))
+        )
+      } catch {
+        return true
+      }
+    }
+
+    function onStorage() {
+      if (!hasSession()) return
+      window.removeEventListener('storage', onStorage)
+      connect().catch(handleError)
+    }
+
     function applySession(nextSession) {
       if (!active) return
       const nextUser = formatUser(nextSession?.user)
@@ -51,25 +70,45 @@ export function AuthProvider({ children }) {
     }
 
     async function connect() {
+      // The client can consume an implicit recovery link before the listener attaches.
+      const hash = new URLSearchParams(location.hash.slice(1))
+      let recoveryToken = hash.get('type') === 'recovery' && hash.get('access_token')
       const { supabase } = await loadClient()
       if (!active) return
       // Supabase delivers the initial session and subsequent login/logout changes here.
-      const { data } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      const { data } = supabase.auth.onAuthStateChange((event, nextSession) => {
+        if (!active) return
+        if (!nextSession) setRecoveryId(null)
+        else if (
+          event === 'PASSWORD_RECOVERY' ||
+          (recoveryToken && recoveryToken === nextSession.access_token)
+        ) {
+          setRecoveryId(nextSession.user.id)
+          recoveryToken = null
+        }
         applySession(nextSession)
       })
       subscription = data.subscription
     }
 
-    connect().catch((error) => {
+    function handleError(error) {
       console.error('[Fitzer Auth] Could not initialize account session:', error)
       if (active) setLoading(false)
-    })
+    }
+
+    if (publicVisit && !hasSession()) {
+      setLoading(false)
+      window.addEventListener('storage', onStorage)
+    } else {
+      connect().catch(handleError)
+    }
 
     return () => {
       active = false
+      window.removeEventListener('storage', onStorage)
       subscription?.unsubscribe()
     }
-  }, [])
+  }, [publicVisit])
 
   // Run outside Supabase's auth callback so the session lock is released first.
   useEffect(() => {
@@ -178,6 +217,7 @@ export function AuthProvider({ children }) {
         loading: loading || Boolean(userId && syncedId !== userId),
         signingOut,
         isAuthenticated: !!session?.user,
+        recovering: Boolean(userId && recoveryId === userId),
         signIn,
         signUp,
         signInWithGoogle,

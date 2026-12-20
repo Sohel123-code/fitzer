@@ -10,11 +10,11 @@
   background: var(--pitch);
   color: var(--frost);
   user-select: none;
-  animation: intro-fade 0.28s ease-in-out 1s forwards;
+  animation: intro-fade 0.16s ease-in-out 0.54s forwards;
 }
 
 .preloader-title {
-  animation: text-rise 0.44s ease-out both;
+  animation: text-rise 0.26s ease-out both;
 }
 
 .preloader-title .brand {
@@ -24,7 +24,7 @@
 }
 
 .preloader-tagline {
-  animation: text-rise 0.4s ease-out 0.14s both;
+  animation: text-rise 0.24s ease-out 0.08s both;
   margin-top: 0.75rem;
   font: 550 var(--size-label)/1.5 var(--font-body);
   letter-spacing: 0.18em;
@@ -44,7 +44,7 @@
 }
 
 .preloader-weight {
-  animation: intro-bounce 0.75s ease-in-out backwards;
+  animation: intro-bounce 0.43s ease-in-out backwards;
 }
 
 .preloader-weight::after {

@@ -9,17 +9,15 @@
   display: grid;
   align-items: center;
   grid-template-columns: minmax(0, 1fr);
-  background: var(--pitch);
+  background: var(--canvas);
 }
 
 .home-overview {
-  --glass-edge: #ffffff2b;
-  --accent-color: var(--gold);
-  --highlight: var(--gold);
-  --muted: #f2f0efbf;
-  color: var(--frost);
+  --glass-edge: var(--line);
+  --accent-color: var(--highlight);
+  color: var(--ink);
   font-family: var(--font-body);
-  background: var(--pitch);
+  background: var(--canvas);
 }
 
 .home-overview section {
@@ -28,7 +26,7 @@
 }
 
 .home-overview .tools-section {
-  --accent-color: var(--frost);
+  --accent-color: var(--ink);
 }
 
 .home-overview h2 {
@@ -70,7 +68,7 @@
   min-height: clamp(230px, 30svh, 310px);
   border-radius: 20px;
   border: 1px solid var(--glass-edge);
-  background: var(--pitch);
+  background: var(--canvas);
   box-shadow: inset 0 1px #ffffff0e;
   transition: border-color 0.2s;
 }

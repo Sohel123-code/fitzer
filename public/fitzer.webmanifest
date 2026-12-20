@@ -2,7 +2,7 @@
   "id": "/",
   "name": "Fitzer",
   "short_name": "Fitzer",
-  "start_url": "/diet.html",
+  "start_url": "/diet",
   "scope": "/",
   "display": "standalone",
   "background_color": "#000000",

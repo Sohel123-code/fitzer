@@ -14,6 +14,15 @@
       rel="preload"
       as="image"
       type="image/webp"
+      media="(width <= 480px)"
+      href="/dumbell-480.webp"
+      fetchpriority="high"
+    />
+    <link
+      rel="preload"
+      as="image"
+      type="image/webp"
+      media="(width > 480px)"
       imagesrcset="/dumbell-480.webp 480w, /dumbell.webp 870w"
       imagesizes="(max-width: 920px) and (orientation: portrait) 90vw, 48vw"
       fetchpriority="high"
@@ -23,7 +32,7 @@
       as="font"
       type="font/woff2"
       crossorigin
-      href="/node_modules/@fontsource-variable/outfit/files/outfit-latin-wght-normal.woff2"
+      href="/node_modules/@fontsource/anton/files/anton-latin-400-normal.woff2"
     />
     <link
       rel="preload"

@@ -101,6 +101,13 @@
   border-radius: 14px;
 }
 
+.showcase-page .exercise-text .card-icon-wrap {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+}
+
 .showcase-page :is(.card-title, .showcase-headline, .metric-val) {
   font-family: var(--font-body);
   font-weight: 650;

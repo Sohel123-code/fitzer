@@ -194,7 +194,7 @@ export default function Dashboard() {
           <h2 className="section-title">Choose Your Workout</h2>
           <div className="dashboard-grid">
             {workouts.map(({ name, image, duration, effort }) => (
-              <a href="/exercise.html" key={name}>
+              <a href="/exercise" key={name}>
                 <img
                   loading="lazy"
                   src={`https://picsum.photos/seed/${image}/400/300.jpg`}
@@ -222,7 +222,7 @@ export default function Dashboard() {
                 />
                 <h3>{name}</h3>
                 <p>{description}</p>
-                <a className="btn" href="/diet.html">
+                <a className="btn" href="/diet">
                   View Plan
                 </a>
               </article>

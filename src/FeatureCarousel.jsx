@@ -21,7 +21,7 @@ const features = [
     title: 'Calorie Detection',
     icon: ScanLine,
     description: 'Take a photo of your plate to see an estimated calorie breakdown for each food.',
-    href: '/features.html#feat-calorie',
+    href: '/features#feat-calorie',
     preview: 'Meal scan',
     number: '445',
     unit: 'kcal',
@@ -36,7 +36,7 @@ const features = [
     title: 'Posture Analysis',
     icon: PersonStanding,
     description: 'Use your camera to check your alignment and see where your form needs attention.',
-    href: '/features.html#feat-posture',
+    href: '/features#feat-posture',
     preview: 'Posture score',
     number: '61',
     score: true,
@@ -51,7 +51,7 @@ const features = [
     title: 'AI Diet Plans',
     icon: Utensils,
     description: 'Plan a day of meals around your goals, food preferences and schedule.',
-    href: '/features.html#feat-diet',
+    href: '/features#feat-diet',
     preview: 'Today’s menu',
     rows: [
       ['Breakfast', 'Oats and berries'],
@@ -65,7 +65,7 @@ const features = [
     icon: Dumbbell,
     description:
       'Find exercises that match your experience, available equipment and training goals.',
-    href: '/features.html#feat-exercise',
+    href: '/features#feat-exercise',
     preview: 'Full-body workout',
     rows: [
       ['Squats', '3 × 12 reps'],
@@ -78,7 +78,7 @@ const features = [
     title: 'Personal AI Coach',
     icon: Bot,
     description: 'Ask questions about training or meals and get ideas that fit your day.',
-    href: '/features.html#feat-ai',
+    href: '/features#feat-ai',
     preview: 'Coach chat',
     messages: [
       'Can I train without weights?',
@@ -91,7 +91,7 @@ const features = [
     waveform: true,
     description:
       'Follow live rep counts and hear form cues while you move, without checking your screen.',
-    href: '/demo.html#showcase-posture',
+    href: '/demo#showcase-posture',
     preview: 'Live coaching',
     messages: ['Squat · Rep 8 of 12', 'Keep your back straight.'],
   },

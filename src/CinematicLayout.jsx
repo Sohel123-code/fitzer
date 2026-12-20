@@ -20,7 +20,7 @@ export function CinematicLayout({ children, fab = null }) {
 /* ── Floating Action Button (AI Coach) ── */
 export function AiFab() {
   return (
-    <a href="/coach.html" className="cn-fab" aria-label="Open AI Coach">
+    <a href="/aicoach" className="cn-fab" aria-label="Open AI Coach">
       <Bot size={22} />
     </a>
   )

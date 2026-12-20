@@ -2,6 +2,12 @@ import { useEffect } from 'react'
 import Header, { Brand } from './Header'
 import './landing.css'
 
+const socials = [
+  ['X', 'X', import.meta.env.VITE_X_URL],
+  ['Instagram', 'IG', import.meta.env.VITE_INSTAGRAM_URL],
+  ['LinkedIn', 'in', import.meta.env.VITE_LINKEDIN_URL],
+].filter(([, , url]) => url?.startsWith('https://'))
+
 export default function PublicLayout({ children }) {
   useEffect(() => {
     const target = document.getElementById(location.hash.slice(1))
@@ -22,32 +28,37 @@ export default function PublicLayout({ children }) {
                 AI-powered fitness intelligence for the modern world. Train smarter, eat better,
                 live fitter.
               </p>
-              <div className="social-links">
-                <a href="/" aria-label="Twitter" className="social-link">
-                  X
-                </a>
-                <a href="/" aria-label="Instagram" className="social-link">
-                  IG
-                </a>
-                <a href="/" aria-label="LinkedIn" className="social-link">
-                  in
-                </a>
-              </div>
+              {socials.length > 0 && (
+                <div className="social-links">
+                  {socials.map(([name, label, url]) => (
+                    <a
+                      key={name}
+                      href={url}
+                      aria-label={name}
+                      className="social-link"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {label}
+                    </a>
+                  ))}
+                </div>
+              )}
             </div>
             <div className="footer-col">
               <h4>Product</h4>
               <ul>
                 <li>
-                  <a href="/exercise.html">Exercises</a>
+                  <a href="/exercise">Exercises</a>
                 </li>
                 <li>
-                  <a href="/diet.html">Diet Plans</a>
+                  <a href="/diet">Diet Plans</a>
                 </li>
                 <li>
-                  <a href="/coach.html">AI Coach</a>
+                  <a href="/aicoach">AI Coach</a>
                 </li>
                 <li>
-                  <a href="/profile.html">Profile</a>
+                  <a href="/profile">Profile</a>
                 </li>
               </ul>
             </div>
@@ -55,13 +66,13 @@ export default function PublicLayout({ children }) {
               <h4>Features</h4>
               <ul>
                 <li>
-                  <a href="/features.html#feat-calorie">Calorie Detection</a>
+                  <a href="/features#feat-calorie">Calorie Detection</a>
                 </li>
                 <li>
-                  <a href="/features.html#feat-posture">Posture Correction</a>
+                  <a href="/features#feat-posture">Posture Correction</a>
                 </li>
                 <li>
-                  <a href="/demo.html">AI Demo</a>
+                  <a href="/demo">AI Demo</a>
                 </li>
                 <li>
                   <a href="/#stats">Tech Engines</a>
@@ -72,16 +83,16 @@ export default function PublicLayout({ children }) {
               <h4>Support</h4>
               <ul>
                 <li>
-                  <a href="/coach.html">AI Support</a>
+                  <a href="/aicoach">AI Support</a>
                 </li>
                 <li>
-                  <a href="/">Privacy Policy</a>
+                  <a href="/info?page=privacy">Privacy Policy</a>
                 </li>
                 <li>
-                  <a href="/">Terms of Service</a>
+                  <a href="/info?page=terms">Terms of Service</a>
                 </li>
                 <li>
-                  <a href="/">Contact</a>
+                  <a href="/info?page=contact">Contact</a>
                 </li>
               </ul>
             </div>

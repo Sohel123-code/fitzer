@@ -3,6 +3,22 @@ import { useState } from 'react'
 import PublicLayout from './PublicLayout'
 import './showcase.css'
 
+function DemoSummary({ title, rows }) {
+  return (
+    <div className="demo-summary">
+      <h4>{title}</h4>
+      <dl>
+        {rows.map(([label, value]) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  )
+}
+
 export default function Demo() {
   const [scannerTab, setScannerTab] = useState(0)
   const [postureTab, setPostureTab] = useState(0)
@@ -38,40 +54,45 @@ export default function Demo() {
                   </button>
                 ))}
               </div>
-              <div className="scanner-box scan-corners">
-                <div className="scanner-plate">&#127829;</div>
-                <div className="scan-line"></div>
-              </div>
-              <div className="result-pills">
-                <span className="rpill rpill-orange">Rice &mdash; 206 kcal</span>
-                <span className="rpill rpill-red">Chicken &mdash; 165 kcal</span>
-                <span className="rpill rpill-olive">Broccoli &mdash; 34 kcal</span>
-                <span className="rpill rpill-amber">Olive Oil &mdash; 40 kcal</span>
-                <span className="rpill rpill-cyan">Total: 445 kcal</span>
-              </div>
-              <div className="cal-chart">
-                <div className="cal-bar" style={{ height: '40%' }}>
-                  <span className="bar-label">Mon</span>
+              {scannerTab === 0 ? (
+                <>
+                  <div className="scanner-box scan-corners">
+                    <div className="scanner-plate">&#127829;</div>
+                    <div className="scan-line"></div>
+                  </div>
+                  <div className="result-pills">
+                    <span className="rpill rpill-orange">Rice &mdash; 206 kcal</span>
+                    <span className="rpill rpill-red">Chicken &mdash; 165 kcal</span>
+                    <span className="rpill rpill-olive">Broccoli &mdash; 34 kcal</span>
+                    <span className="rpill rpill-amber">Olive Oil &mdash; 40 kcal</span>
+                    <span className="rpill rpill-cyan">Total: 445 kcal</span>
+                  </div>
+                </>
+              ) : scannerTab === 1 ? (
+                <DemoSummary
+                  title="Sample meal · 445 kcal"
+                  rows={[
+                    ['Protein', '32 g'],
+                    ['Carbohydrates', '50 g'],
+                    ['Fat', '13 g'],
+                  ]}
+                />
+              ) : (
+                <div className="demo-summary">
+                  <h4>Daily calorie goal reached · Sample week</h4>
+                  <div className="cal-chart">
+                    {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day, index) => {
+                      const percent = [40, 65, 50, 80, 90, 55, 35][index]
+                      return (
+                        <div className="cal-bar" key={day} style={{ height: percent + '%' }}>
+                          <span className="bar-label">{day}</span>
+                          <span className="bar-value">{percent}%</span>
+                        </div>
+                      )
+                    })}
+                  </div>
                 </div>
-                <div className="cal-bar" style={{ height: '65%' }}>
-                  <span className="bar-label">Tue</span>
-                </div>
-                <div className="cal-bar" style={{ height: '50%' }}>
-                  <span className="bar-label">Wed</span>
-                </div>
-                <div className="cal-bar" style={{ height: '80%' }}>
-                  <span className="bar-label">Thu</span>
-                </div>
-                <div className="cal-bar" style={{ height: '90%' }}>
-                  <span className="bar-label">Fri</span>
-                </div>
-                <div className="cal-bar" style={{ height: '55%' }}>
-                  <span className="bar-label">Sat</span>
-                </div>
-                <div className="cal-bar" style={{ height: '35%' }}>
-                  <span className="bar-label">Sun</span>
-                </div>
-              </div>
+              )}
             </div>
             <div className="showcase-info">
               <div>
@@ -126,7 +147,7 @@ export default function Demo() {
               </ul>
               <div style={{ marginTop: '24px' }}>
                 <a
-                  href="/diet.html"
+                  href="/diet"
                   className="btn btn-primary"
                   style={{ padding: '12px 28px', fontSize: 'var(--size-control)' }}
                 >
@@ -189,7 +210,7 @@ export default function Demo() {
               </ul>
               <div style={{ marginTop: '24px' }}>
                 <a
-                  href="/exercise.html"
+                  href="/exercise"
                   className="btn btn-primary"
                   style={{ padding: '12px 28px', fontSize: 'var(--size-control)' }}
                 >
@@ -210,47 +231,69 @@ export default function Demo() {
                   </button>
                 ))}
               </div>
-              <div className="posture-demo">
-                <svg
-                  className="skeleton-svg"
-                  viewBox="0 0 100 200"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <line x1="50" y1="30" x2="50" y2="80" className="skel-bone" />
-                  <line x1="50" y1="80" x2="54" y2="130" className="skel-bone bad" />
-                  <line x1="28" y1="50" x2="72" y2="50" className="skel-bone" />
-                  <line x1="28" y1="50" x2="18" y2="90" className="skel-bone" />
-                  <line x1="18" y1="90" x2="12" y2="125" className="skel-bone" />
-                  <line x1="72" y1="50" x2="82" y2="90" className="skel-bone" />
-                  <line x1="82" y1="90" x2="88" y2="125" className="skel-bone" />
-                  <line x1="40" y1="130" x2="66" y2="130" className="skel-bone bad" />
-                  <line x1="42" y1="130" x2="38" y2="170" className="skel-bone" />
-                  <line x1="38" y1="170" x2="36" y2="195" className="skel-bone" />
-                  <line x1="64" y1="130" x2="68" y2="170" className="skel-bone" />
-                  <line x1="68" y1="170" x2="70" y2="195" className="skel-bone" />
-                  <circle cx="50" cy="18" r="12" className="skel-bone" strokeWidth="2" />
-                  <circle cx="50" cy="30" r="4" className="skel-joint" />
-                  <circle cx="28" cy="50" r="5" className="skel-joint" />
-                  <circle cx="72" cy="50" r="5" className="skel-joint" />
-                  <circle cx="18" cy="90" r="4" className="skel-joint bad" />
-                  <circle cx="82" cy="90" r="4" className="skel-joint" />
-                  <circle cx="50" cy="80" r="4" className="skel-joint" />
-                  <circle cx="54" cy="130" r="5" className="skel-joint bad" />
-                  <circle cx="38" cy="170" r="4" className="skel-joint" />
-                  <circle cx="68" cy="170" r="4" className="skel-joint" />
-                </svg>
-                <div className="posture-badge">&#9888; Slouch Detected</div>
-                <div className="posture-fix">
-                  <span>&#128161;</span>
-                  Straighten lower back &mdash; tuck pelvis slightly forward
-                </div>
-              </div>
-              <div className="result-pills" style={{ justifyContent: 'center' }}>
-                <span className="rpill rpill-red">Spine: Misaligned</span>
-                <span className="rpill rpill-amber">Shoulders: OK</span>
-                <span className="rpill rpill-orange">Score: 61 / 100</span>
-              </div>
+              {postureTab === 0 ? (
+                <>
+                  <div className="posture-demo">
+                    <svg
+                      className="skeleton-svg"
+                      viewBox="0 0 100 200"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <line x1="50" y1="30" x2="50" y2="80" className="skel-bone" />
+                      <line x1="50" y1="80" x2="54" y2="130" className="skel-bone bad" />
+                      <line x1="28" y1="50" x2="72" y2="50" className="skel-bone" />
+                      <line x1="28" y1="50" x2="18" y2="90" className="skel-bone" />
+                      <line x1="18" y1="90" x2="12" y2="125" className="skel-bone" />
+                      <line x1="72" y1="50" x2="82" y2="90" className="skel-bone" />
+                      <line x1="82" y1="90" x2="88" y2="125" className="skel-bone" />
+                      <line x1="40" y1="130" x2="66" y2="130" className="skel-bone bad" />
+                      <line x1="42" y1="130" x2="38" y2="170" className="skel-bone" />
+                      <line x1="38" y1="170" x2="36" y2="195" className="skel-bone" />
+                      <line x1="64" y1="130" x2="68" y2="170" className="skel-bone" />
+                      <line x1="68" y1="170" x2="70" y2="195" className="skel-bone" />
+                      <circle cx="50" cy="18" r="12" className="skel-bone" strokeWidth="2" />
+                      <circle cx="50" cy="30" r="4" className="skel-joint" />
+                      <circle cx="28" cy="50" r="5" className="skel-joint" />
+                      <circle cx="72" cy="50" r="5" className="skel-joint" />
+                      <circle cx="18" cy="90" r="4" className="skel-joint bad" />
+                      <circle cx="82" cy="90" r="4" className="skel-joint" />
+                      <circle cx="50" cy="80" r="4" className="skel-joint" />
+                      <circle cx="54" cy="130" r="5" className="skel-joint bad" />
+                      <circle cx="38" cy="170" r="4" className="skel-joint" />
+                      <circle cx="68" cy="170" r="4" className="skel-joint" />
+                    </svg>
+                    <div className="posture-badge">&#9888; Slouch Detected</div>
+                    <div className="posture-fix">
+                      <span>&#128161;</span>
+                      Straighten lower back &mdash; tuck pelvis slightly forward
+                    </div>
+                  </div>
+                  <div className="result-pills" style={{ justifyContent: 'center' }}>
+                    <span className="rpill rpill-red">Spine: Misaligned</span>
+                    <span className="rpill rpill-amber">Shoulders: OK</span>
+                    <span className="rpill rpill-orange">Score: 61 / 100</span>
+                  </div>
+                </>
+              ) : postureTab === 1 ? (
+                <DemoSummary
+                  title="Sample posture history"
+                  rows={[
+                    ['Today · Squats', '61 / 100'],
+                    ['Tuesday · Plank', '84 / 100'],
+                    ['Monday · Lunges', '78 / 100'],
+                  ]}
+                />
+              ) : (
+                <DemoSummary
+                  title="Sample exercises"
+                  rows={[
+                    ['Squats', '3 sets of 10 reps'],
+                    ['Lunges', '2 sets of 8 per side'],
+                    ['Plank', '3 holds of 20 seconds'],
+                  ]}
+                />
+              )}
             </div>
           </div>
 
@@ -269,42 +312,64 @@ export default function Demo() {
                   </button>
                 ))}
               </div>
-              <div className="chat-window">
-                <div className="chat-msg">
-                  <div className="chat-avatar ai">F</div>
-                  <div className="chat-bubble ai">
-                    Hey! I noticed you skipped your strength session yesterday. Want me to adjust
-                    today's plan? Your recovery score looks great &#128170;
+              {chatTab === 0 ? (
+                <div className="chat-window">
+                  <div className="chat-msg">
+                    <div className="chat-avatar ai">F</div>
+                    <div className="chat-bubble ai">
+                      Hey! I noticed you skipped your strength session yesterday. Want me to adjust
+                      today's plan? Your recovery score looks great &#128170;
+                    </div>
+                  </div>
+                  <div className="chat-msg user">
+                    <div className="chat-avatar usr">U</div>
+                    <div className="chat-bubble usr">
+                      Yes please! Also, I had a heavy meal last night &mdash; can you compensate in
+                      today's diet?
+                    </div>
+                  </div>
+                  <div className="chat-msg">
+                    <div className="chat-avatar ai">F</div>
+                    <div className="chat-bubble ai">
+                      On it! I've shifted your deficit by 200 kcal today and moved your strength
+                      session to 6 PM. For lunch I recommend a high-protein salad &mdash; want a
+                      recipe?
+                    </div>
+                  </div>
+                  <div className="chat-msg user">
+                    <div className="chat-avatar usr">U</div>
+                    <div className="chat-bubble usr">That's perfect. Yes send me a recipe!</div>
+                  </div>
+                  <div className="chat-msg">
+                    <div className="chat-avatar ai">F</div>
+                    <div className="chat-typing">
+                      <span className="dot-bounce"></span>
+                      <span className="dot-bounce"></span>
+                      <span className="dot-bounce"></span>
+                    </div>
                   </div>
                 </div>
-                <div className="chat-msg user">
-                  <div className="chat-avatar usr">U</div>
-                  <div className="chat-bubble usr">
-                    Yes please! Also, I had a heavy meal last night &mdash; can you compensate in
-                    today's diet?
-                  </div>
-                </div>
-                <div className="chat-msg">
-                  <div className="chat-avatar ai">F</div>
-                  <div className="chat-bubble ai">
-                    On it! I've shifted your deficit by 200 kcal today and moved your strength
-                    session to 6 PM. For lunch I recommend a high-protein salad &mdash; want a
-                    recipe?
-                  </div>
-                </div>
-                <div className="chat-msg user">
-                  <div className="chat-avatar usr">U</div>
-                  <div className="chat-bubble usr">That's perfect. Yes send me a recipe!</div>
-                </div>
-                <div className="chat-msg">
-                  <div className="chat-avatar ai">F</div>
-                  <div className="chat-typing">
-                    <span className="dot-bounce"></span>
-                    <span className="dot-bounce"></span>
-                    <span className="dot-bounce"></span>
-                  </div>
-                </div>
-              </div>
+              ) : chatTab === 1 ? (
+                <DemoSummary
+                  title="Sample strength session · 6 PM"
+                  rows={[
+                    ['Warm-up', '5 min brisk walk'],
+                    ['Squats', '3 sets of 10 reps'],
+                    ['Push-ups', '2 sets of 8 reps'],
+                    ['Cool-down', '5 min easy walk'],
+                  ]}
+                />
+              ) : (
+                <DemoSummary
+                  title="Sample meal plan"
+                  rows={[
+                    ['Breakfast', 'Oats, milk and banana'],
+                    ['Lunch', 'Chicken and chickpea salad'],
+                    ['Snack', 'Yogurt and berries'],
+                    ['Dinner', 'Rice, lentils and vegetables'],
+                  ]}
+                />
+              )}
             </div>
             <div className="showcase-info">
               <div>
@@ -357,7 +422,7 @@ export default function Demo() {
               </ul>
               <div style={{ marginTop: '24px' }}>
                 <a
-                  href="/coach.html"
+                  href="/aicoach"
                   className="btn btn-primary"
                   style={{ padding: '12px 28px', fontSize: 'var(--size-control)' }}
                 >

@@ -1,15 +1,10 @@
-const destinations = [
-  '/exercise.html',
-  '/diet.html',
-  '/profile.html',
-  '/coach.html',
-  '/assistant-web.html',
-]
+const destinations = ['/exercise', '/diet', '/profile', '/aicoach', '/assistant-web']
 
 // Only accept known local destinations after authentication.
 export function returnPage() {
-  const next = new URLSearchParams(location.search).get('next')
-  return destinations.includes(next) ? next : '/exercise.html'
+  const path = new URLSearchParams(location.search).get('next')?.replace(/\.html$/, '')
+  const next = path === '/coach' ? '/aicoach' : path
+  return destinations.includes(next) ? next : '/exercise'
 }
 
 export function accountRedirect(access, user) {
@@ -17,23 +12,23 @@ export function accountRedirect(access, user) {
   const onboarding = access === 'onboarding'
   const next = member ? location.pathname : returnPage()
   const query = '?next=' + encodeURIComponent(next)
-  if (!user) return member || onboarding ? '/login.html' + query : null
+  if (!user) return member || onboarding ? '/login' + query : null
 
   const completed = localStorage.getItem(`fitzer_onboarding_completed_${user.id}`) === 'true'
-  if (access === 'login') return completed ? next : '/onboarding.html' + query
-  if (member && !completed) return '/onboarding.html' + query
+  if (access === 'login') return completed ? next : '/onboarding' + query
+  if (member && !completed) return '/onboarding' + query
   return null
 }
 
 // Bookmarked URLs from the original site still lead to the corresponding document.
 export const oldLinks = new Map([
-  ['#/login', '/login.html'],
-  ['#/onboarding', '/onboarding.html'],
-  ['#/exercise', '/exercise.html'],
-  ['#/diet', '/diet.html'],
-  ['#/profile', '/profile.html'],
-  ['#/assistant', '/coach.html'],
-  ['#/assistant-web', '/assistant-web.html'],
-  ['#features', '/features.html'],
-  ['#ai-showcase', '/demo.html'],
+  ['#/login', '/login'],
+  ['#/onboarding', '/onboarding'],
+  ['#/exercise', '/exercise'],
+  ['#/diet', '/diet'],
+  ['#/profile', '/profile'],
+  ['#/assistant', '/aicoach'],
+  ['#/assistant-web', '/assistant-web'],
+  ['#features', '/features'],
+  ['#ai-showcase', '/demo'],
 ])
